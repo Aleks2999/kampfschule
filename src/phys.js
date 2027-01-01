@@ -13,13 +13,14 @@ export const TY={desk:{h:[.34,.375,.58],r:.5,g:deskGeo},chair:{h:[.22,.43,.21],r
 const inst=(par,g,n)=>{const m=new THREE.InstancedMesh(g,toon({rimA:.06}),n),l=new THREE.InstancedMesh(g,ink(.9),n);l.instanceMatrix=m.instanceMatrix;m.castShadow=m.receiveShadow=true;m.frustumCulled=l.frustumCulled=false;m.count=l.count=0;par.add(m,l);return{m,l,n,c:0}};
 const flush=I=>{I.m.count=I.l.count=I.c;I.m.visible=I.l.visible=I.c>0;I.m.instanceMatrix.needsUpdate=true;if(I.m.instanceColor)I.m.instanceColor.needsUpdate=true};
 export class Bodies{
+  static n=0;
   constructor(par,cap,lim){this.items=[];this.lim=lim;this.im={};for(const k in cap)this.im[k]=inst(par,TY[k].g().build(),cap[k]);this.onHit=this.onBounce=null}
   add(type,x,z,ry=0,col=0xffffff){const h=TY[type].h,o={type,h,r:TY[type].r,home:V(x,h[1],z),hq:new THREE.Quaternion().setFromAxisAngle(UP,ry),pos:V(),q:new THREE.Quaternion(),vel:V(),av:V(),state:'stand',tipped:false,hide:false,sl:0,col,ii:[3/(h[1]**2+h[2]**2),3/(h[0]**2+h[2]**2),3/(h[0]**2+h[1]**2)]};this.items.push(o);this.home(o);return o}
   home(o,x=0,z=0){o.pos.copy(o.home);o.pos.x+=x;o.pos.z+=z;o.q.copy(o.hq);o.vel.set(0,0,0);o.av.set(0,0,0);o.state='stand';o.tipped=o.hide=false;if(o.s)o.s.skip=false}
   reset(){for(const o of this.items)this.home(o)}
   write(){}
   // Umstossen: gerade so viel Schwung, dass es ueber die Unterkante kippt
-  knock(o,dx,dz,pw=1){if(o.state==='held'||o.state==='lift'||o.hide)return false;const first=!o.tipped;
+  knock(o,dx,dz,pw=1){if(o.state==='held'||o.state==='lift'||o.hide)return false;const first=!o.tipped;if(first&&o.type!=='chair')Bodies.n++;
     if(o.state==='stand'){_a.set(1,0,0).applyQuaternion(o.q);_b.set(0,0,1).applyQuaternion(o.q);const hx=dx,hz=dz;
       // Tische fallen auf die lange Seite, nicht auf die kurze Kante
       if(o.type!=='chair'){const S=o.h[0]<o.h[2]?_a:_b,L=S===_a?_b:_a;let u=dx*S.x+dz*S.z,w=dx*L.x+dz*L.z;if(Math.abs(u)<.85){u=(Math.abs(u)>.12?Math.sign(u):rnd()<.5?-1:1)*.95;w=Math.sign(w)*.31}dx=S.x*u+L.x*w;dz=S.z*u+L.z*w}
