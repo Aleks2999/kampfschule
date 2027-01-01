@@ -1,0 +1,18 @@
+{
+  "name": "kampfschule",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/baloo-2": "^6.0.2",
+    "@fontsource/bangers": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  },
+  "private": true
+}

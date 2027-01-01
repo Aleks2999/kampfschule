@@ -1,0 +1,10 @@
+import {THREE,V} from './core.js';import {Char,makeGeo} from './chars.js';import {DEFS} from './defs.js';import {Anim,CLIPS,GUARD,STAND,sample} from './anim.js';
+const q=new URLSearchParams(location.search);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x9fc4e0);const L=new THREE.DirectionalLight(0xfff2dd,2.3);L.position.set(-3,6,5);s.add(L,new THREE.HemisphereLight(0xffffff,0x8070b0,1.25));
+const ids=(q.get('ids')||Object.keys(DEFS).join()).split(','),poses=(q.get('p')||'GUARD').split(','),faces=(q.get('f')||'neutral').split(',');
+const all=[];ids.forEach(id=>poses.forEach((p,i)=>all.push([id,p,faces[i%faces.length]])));
+const cols=+(q.get('c')||Math.ceil(Math.sqrt(all.length*1.7))),rows=Math.ceil(all.length/cols);const ry=+(q.get('ry')||.5);
+all.forEach(([id,p,f],i)=>{const c=new Char(id);const[n,t]=p.split('@');const C=n==='GUARD'?GUARD:n==='STAND'?STAND:CLIPS[n];const a=new Anim(c);a.cur.set(C.k?sample(C,+t||C.hit||0):C);a.apply();c.setFace(f);c.g.position.set((i%cols-(cols-1)/2)*1.9,-(i/cols|0)*2.5,0);c.g.rotation.y=q.has('spin')?i*Math.PI*2/all.length:ry;s.add(c.g)});
+const cam=new THREE.PerspectiveCamera(20,innerWidth/innerHeight,3,100);const H=rows*2.5,W=cols*1.9;const d=Math.max(H,W/cam.aspect)/2/Math.tan(10*Math.PI/180)+1;cam.position.set(0,1.15-(rows-1)*1.25+.4,d);cam.lookAt(0,1.05-(rows-1)*1.25,0);
+r.render(s,cam);window.ok=1;
