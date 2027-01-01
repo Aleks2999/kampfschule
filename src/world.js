@@ -147,6 +147,9 @@ export class Classroom{
   }
   update(dt,t){this.doorA=damp(this.doorA,this.doorT,9,dt);this.door.rotation.y=this.doorA;this.closA=damp(this.closA,this.closT,9,dt);this.closet.rotation.y=-this.closA;this.pane.rotation.y=-.9+Math.sin(t*1.3)*.08;this.rayM.opacity=.42*(1-G.dark.value)*(.9+.1*Math.sin(t*.7));}
 }
+// Weg ums Lehrerpult: liefert den naechsten Zielpunkt (Ecke) oder null, wenn der Weg frei ist
+const cut=(ax,az,bx,bz,h)=>{const x0=SPOT.pult.x-.48-h,x1=SPOT.pult.x+.48+h,z0=SPOT.pult.z-1.05-h,z1=SPOT.pult.z+1.05+h;let a=0,b=1;for(const[p,d,l,u]of[[ax,bx-ax,x0,x1],[az,bz-az,z0,z1]]){if(Math.abs(d)<1e-6){if(p<=l||p>=u)return false;continue}let s=(l-p)/d,e=(u-p)/d;if(s>e)[s,e]=[e,s];a=Math.max(a,s);b=Math.min(b,e);if(a>=b)return false}return true};
+export function around(x,z,tx,tz){if(!cut(x,z,tx,tz,.28))return null;let r=null,bs=1e9;for(const i of[-1,1])for(const j of[-1,1]){const cx=SPOT.pult.x+i*.85,cz=SPOT.pult.z+j*1.45,d=Math.hypot(cx-x,cz-z);if(d<.12)continue;const s=d+Math.hypot(tx-cx,tz-cz)+(cut(x,z,cx,cz,.28)?20:0)+(cut(cx,cz,tx,tz,.28)?3:0);if(s<bs){bs=s;r={x:cx,z:cz}}}return r}
 // Feste Hindernisse im Raum
 export function solids(x,z,r){const X=ROOM.x-r-.05,Z=ROOM.z-r-.12;x=clamp(x,-X,X);z=clamp(z,-Z,Z);
   for(const[cx,cz,hx,hz]of[[SPOT.pult.x,SPOT.pult.z,.48,1.05],[SPOT.closet.x+.15,-5.1,.7,.45]]){const dx=x-cx,dz=z-cz,ox=hx+r-Math.abs(dx),oz=hz+r-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)x+=Math.sign(dx||1)*ox;else z+=Math.sign(dz||1)*oz}}

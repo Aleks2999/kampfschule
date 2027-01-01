@@ -89,7 +89,7 @@ export class Story{
   jump(){const me=this.G.me;if(this.G.phase==='hall'&&this.st==='run'&&me.jy<=0&&me.trip<=0&&!me.va){me.jv=6.1;me.jy=.001;me.kick(4);me.fl=rnd()<.35?1:0;snd.p('dodge');this.G.fx.dust(me.p,5,2)}}
   throwPlane(){const G=this.G,me=G.me,T=this.T;if(G.phase!=='hall'||this.st!=='run'||me.trip>0)return;if(!this.pn){snd.p('quack');return}this.pn--;G.ui.pn(this.pn);const a=Math.atan2(T.p.x-me.p.x,T.p.z-me.p.z),d=Math.hypot(T.p.x-me.p.x,T.p.z-me.p.z);me.thr=.3;this.hall.pl.launch(me.p.x,1.5+me.jy,me.p.z,d<17?a:me.yaw,{mine:1,tgt:d<17?T.p:null,sp:15,vy:.4,c:0,life:3});snd.p('throw')}
   runHall(rdt,dt){const G=this.G,me=G.me,T=this.T,H=this.hall,U=G.post.u;U.flashA.value=damp(U.flashA.value,0,6,rdt);this.ht+=dt;const time=G.time;
-    const base=6.5+me.ch.d.stat.tempo*.16,tsp=base*{leicht:.88,mittel:.96,schwer:1.01}[G.sv.diff];
+    const base=6.5+me.ch.d.stat.tempo*.16,tsp=base*{leicht:.93,mittel:1,schwer:1.05}[G.sv.diff];
     if(this.st==='run'){const d=G.inp.dir,l=Math.hypot(d.x,d.z),k=l>1?1/l:1;for(const q of['trip','sg','slip','thr'])if(me[q]>0)me[q]-=dt;
       if(me.va){const a=me.va;a.t+=dt/.5;const u=clamp(a.t);me.p.x=lerp(a.x0,a.x1,u);me.p.z=lerp(a.z0,a.z1,u);me.jy=Math.sin(u*PI)*.55+.55*Math.min(1,Math.min(u,1-u)*5);if(u>=1){me.va=null;me.jy=0;G.fx.dust(me.p,7,3);snd.p('step',2);me.v.set((a.x1-a.x0)*1.9,0,(a.z1-a.z0)*1.9)}}
       else{const sp=base*(me.trip>0?.25:1),r=me.slip>0?1.6:me.jy>0?4:11;me.v.x=damp(me.v.x,d.x*k*sp,r,dt);me.v.z=damp(me.v.z,d.z*k*sp,r,dt);me.p.x+=me.v.x*dt;me.p.z+=me.v.z*dt;

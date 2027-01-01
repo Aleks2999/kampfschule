@@ -1,6 +1,6 @@
 import {THREE,V,clamp,lerp,damp,rnd,pick,PI,angDiff,ss,GeoB,P,M} from './core.js';
 import {Anim,CLIPS,GUARD,STAND,STANCE,TAUNT,ALT,sample,Po,NP} from './anim.js';
-import {solids,ROOM} from './world.js';
+import {solids,ROOM,around} from './world.js';
 import {snd} from './audio.js';import {startPower,runPower,shield,HOME} from './powers.js';
 // Schlaege: Schaden, Rueckstoss, Betaeubung, Reichweite, Hitstop, Wackeln, Schritt nach vorn
 export const MV={
@@ -20,7 +20,7 @@ export function itemMesh(k){if(!itemGeo[k]){const b=new GeoB();
 const _v=V();
 export class Fighter{
   constructor(game,ch,cpu){this.G=game;this.ch=ch;this.an=new Anim(ch);this.cpu=cpu;const s=ch.d.stat;this.p=ch.g.position;
-    this.spd=3.5+s.tempo*.34;this.rate=.9+s.tempo*.045;this.pow=.74+s.kraft*.1;this.max=400+s.leben*58;this.style=STYLE[ch.d.style];this.sta=STANCE[ch.d.id]||GUARD;this.hop={box:1,swift:1,kick:.8,smart:.3,wild:.4}[ch.d.style]||0;this.pw=HOME[ch.d.id];this.pl=3;
+    this.spd=3.5+s.tempo*.34;this.rate=.9+s.tempo*.045;this.pow=.74+s.kraft*.1;this.max=640+s.leben*92;this.style=STYLE[ch.d.style];this.sta=STANCE[ch.d.id]||GUARD;this.hop={box:1,swift:1,kick:.8,smart:.3,wild:.4}[ch.d.style]||0;this.pw=HOME[ch.d.id];this.pl=3;
     this.rib=game.fx.rib(14,ch.d.glow,.26,{life:.13,hot:1.5,a:.75});this.blob=game.fx.blob(.55*(ch.r.w>1.2?1.35:1));this.reset()}
   kick(x){this.vq+=x}
   // Stauchen und Strecken
@@ -125,7 +125,7 @@ export class Fighter{
   dispose(){if(this.shM){this.G.scene.remove(this.shM);this.shM.material.dispose()}this.G.fx.unrib(this.rib);this.G.scene.remove(this.ch.g,this.blob);this.blob.geometry.dispose();this.blob.material.dispose();this.ch.dispose()}
 }
 // ---------- Computergegner ----------
-const DIFF={leicht:{re:.2,bl:.18,dg:.10,ag:.55,dm:.68,sp:3.2,th:.25,ch:.45},mittel:{re:.12,bl:.42,dg:.24,ag:1.0,dm:.9,sp:1.8,th:.35,ch:.7},schwer:{re:.06,bl:.66,dg:.42,ag:1.4,dm:1.12,sp:.9,th:.4,ch:.92}};
+const DIFF={leicht:{re:.16,bl:.32,dg:.18,ag:.85,dm:.88,sp:2.2,th:.3,ch:.6},mittel:{re:.08,bl:.56,dg:.34,ag:1.3,dm:1.15,sp:1.2,th:.38,ch:.84},schwer:{re:.04,bl:.6,dg:.38,ag:1.75,dm:1.32,sp:.6,th:.42,ch:.96}};
 export const DIFFS=DIFF;
 export class AI{
   constructor(f,level){this.f=f;this.D=DIFF[level];f.dm=this.D.dm;this.t=.8;this.mode='circle';this.sd=1;this.q=0;this.bl=0;this.spT=0;this.seen=null}
@@ -142,14 +142,18 @@ export class AI{
       else if(r<.6*D.ag+.2){this.mode='attack';this.t=rnd(1,2)}
       else if(r<.9){this.mode='circle';this.sd=Math.random()<.5?1:-1;this.t=rnd(.5,1.2)/D.ag}
       else{this.mode='back';this.t=rnd(.35,.7)}}
-    let x=0,z=0;
+    let x=0,z=0,way=false;
     if(this.mode==='attack'){if(d>1.3){x=ux;z=uz}else if(f.free&&this.bl<=0){const h=Math.random()<.24;f.press(h?'heavy':'light');this.combo=h?0:1+(Math.random()*3.2|0);this.mode='circle';this.t=rnd(.55,1.25)/D.ag+.3}}
     else if(this.mode==='circle'){x=-uz*this.sd*.6+ux*clamp(d-2.3,-1,1)*.7;z=ux*this.sd*.6+uz*clamp(d-2.3,-1,1)*.7}
     else{x=-ux*.8;z=-uz*.8}
+    // klemmt er an einem Moebel? Dann aussen herum (zur naeheren Kante)
+    if((this.kT=(this.kT||0)+dt)>.6){const w=Math.hypot(f.p.x-(this.kx??99),f.p.z-(this.kz??99));if(w<.22&&f.st==='idle'&&d>1.3&&this.mode==='attack'){const s=f.p.z>.1?1:-1;this.go=1;this.gz=f.p.z>4||f.p.z<-4?-s:s;this.gx=Math.abs(uz)>Math.abs(ux)?(f.p.x>0?-1:1):0}this.kT=0;this.kx=f.p.x;this.kz=f.p.z}
+    if(this.go>0){this.go-=dt;x=this.gx||ux*.15;z=this.gx?uz*.15:this.gz}
+    if(this.mode==='attack'&&d>1.05){const w=around(f.p.x,f.p.z,foe.p.x,foe.p.z);if(w){const a=w.x-f.p.x,b=w.z-f.p.z,l=Math.hypot(a,b)||1;x=a/l;z=b/l;way=true}}
     if(d<1.9&&f.free&&this.bl<=0&&this.mode!=='attack'&&Math.random()<dt*D.bl*1.3)this.bl=rnd(.3,.7);
     // zur Mitte ziehen, damit er nicht in der Ecke klebt
-    if(Math.abs(f.p.x)>6)x-=Math.sign(f.p.x)*.7;if(Math.abs(f.p.z)>2.9)z-=Math.sign(f.p.z)*.8;
+    if(!way&&Math.abs(f.p.x)>6&&Math.abs(foe.p.x)<6)x-=Math.sign(f.p.x)*.7;if(!way&&Math.abs(f.p.z)>2.9)z-=Math.sign(f.p.z)*.8;
     I.x=damp(I.x,x,10,dt);I.z=damp(I.z,z,10,dt);
-    if(foe.hp<foe.max*.25&&!f.sp&&f.free&&!foe.busyDown){this.spT+=dt;if(this.spT>D.sp){this.spT=-99;this.f.G.special(f,foe)}}
+    if(!foe.mob&&foe.hp<foe.max*.25&&!f.sp&&f.free&&!foe.busyDown){this.spT+=dt;if(this.spT>D.sp){this.spT=-99;this.f.G.special(f,foe)}}
   }
 }
