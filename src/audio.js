@@ -29,6 +29,8 @@ class Snd{
   _throw(r){this.n(700*r,1800,.14,.26,'bandpass',1.5,{a:.03})}
   _paper(r){this.n(3800*r,1800,.09,.45,'bandpass',1.2);this.n(5000,3000,.06,.2,'highpass',.7,{at:.05})}
   _sponge(r){this.n(700*r,200,.16,.7,'lowpass',2);this.t(300*r,120,.12,.35,'sine')}
+  _pen(r){this.t(900*r,500,.05,.3,'square',{lp:4000});this._paper(r)}
+  _case(r){this._sponge(r);this._clatter(r)}
   _bag(r){this._heavy(r);this.n(2200,800,.12,.3,'bandpass',3,{at:.05})}
   _desk(r){this.t(130*r,60,.16,.6,'triangle');this.n(700*r,200,.14,.55,'bandpass',1.4);for(const k of[1,2.31,3.7])this.t(330*k*r,300*k*r,.25/k,.13,'square',{lp:3000,rev:1})}
   _clatter(r){for(let i=0;i<3;i++){this.n(1100*rnd(.7,1.4),400,.07,.4/(i+1),'bandpass',2,{at:i*.07});this.t(420*rnd(.8,1.4),360,.09,.12/(i+1),'square',{at:i*.07,lp:2500})}}

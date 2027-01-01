@@ -17,11 +17,13 @@ export class UI{
     const cd=clamp01(a.cdP/cool(a.pl));this.set('pcd',Math.ceil(cd*40),()=>{this.el.bpow.style.setProperty('--cd',cd*360+'deg');this.el.bpow.classList.toggle('off',cd>0)});
     PIDS.forEach((p,i)=>{const q=clamp01((a.cds[p]||0)/cool(a.pls?.[p]||3));this.set('c'+p,Math.ceil(q*40)+(a.pw===p?'x':''),()=>{const e=this.el.pk.children[i];e.style.setProperty('--cd',q*360+'deg');e.classList.toggle('off',q>0);e.classList.toggle('cur',a.pw===p)})});
     this.set('pwn',a.pw,p=>{this.el.bpow.querySelector('span').textContent=POW[p].k;this.el.bpow.querySelector('svg').innerHTML=POW[p].i});this.set('spn',a.spc,v=>{this.el.bswap.textContent=DEFS[v].special+(this.touch?' ⟳':' (R)')});
-    this.set('am',a.ammo+a.next,()=>{this.el.bth.querySelector('small').textContent=(this.touch?ITEMS[a.next].n.replace('kugel',''):ITEMS[a.next].n)+' ×'+a.ammo;this.el.bth.classList.toggle('off',!a.ammo)});
+    this.loot(a.hold,G.nearL);
   }
   noise(v,on){this.set('nz',v|0,()=>{const e=this.el;e.nfill.style.transform=`scaleX(${v/100})`;e.noise.className=v>=75?'r':v>=45?'y':'g'})}
   count(v){this.set('cnt',v<0?-1:Math.ceil(v*10),()=>{const e=this.el.count;e.classList.toggle('on',v>=0);if(v>=0)e.textContent=v.toFixed(1).replace('.',',')})}
-  pn(n){this.el.bth.querySelector('small').textContent='Flieger ×'+n;this.el.bth.classList.toggle('off',!n);this.c.am=null}
+  // Wurf-Knopf: erst nehmen, dann werfen
+  loot(h,n){const k=h?'w'+h.k:n?'n'+(n.k||'bag'):'';this.set('am',k||'-',()=>{const b=this.el.bth;b.querySelector('b').textContent=h?'Wirf':n?'Nimm':'Wurf';b.querySelector('small').textContent=h||n?ITEMS[(h||n).k||'bag'].n:'leer';b.classList.toggle('off',!k);b.classList.toggle('nim',!h&&!!n)})}
+  run(n){this.set('run',n,()=>this.el.nrun.textContent=n+' m')}
   st(n){this.el.nst.textContent=n}
   toast(t,cl='',ms=1500){const e=this.el.toast;e.textContent=t;e.className='';void e.offsetWidth;e.className='on '+cl;clearTimeout(this.tt);this.tt=setTimeout(()=>e.className='',ms)}
   big(t,cl='',ms=900){const e=this.el.big;if(!t){clearTimeout(this.bt);e.className='';return}e.innerHTML=t;e.className='';void e.offsetWidth;e.className='on '+cl;clearTimeout(this.bt);this.bt=setTimeout(()=>e.className='',ms)}

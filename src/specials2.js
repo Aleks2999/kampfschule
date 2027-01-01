@@ -57,7 +57,7 @@ bass:{dur:5.0,hit:3.72,make(c){const{A,B,fx,u}=c,K=0xa855ff,K2=0x2af0ff;
   const sp=[-2.0,2.8].map(z=>{const q=new GeoB();for(let k=0;k<3;k++){q.add(P.box(.8,1.05,1.05,.05),0x1f1b30,M(0,.55+k*1.08,0));q.add(P.tor(.33,.05,8,24),K,M(.41,.62+k*1.08,0,0,90,0)).add(P.cyl(.3,.12,.1,20),0x3a3358,M(.38,.62+k*1.08,0,0,0,90)).add(P.sph(.11,10,8),0xffffff,M(.4,.62+k*1.08,0)).add(P.cyl(.1,.1,.05,12),K2,M(.4,.2+k*1.08,.32,0,0,90))}const m=q.mesh({glow:.15,keep:.5});m.position.copy(c.v(-4.0,-3.4,z));m.rotation.y=c.dir>0?0:PI;c.add(m);return m});
   // Equalizer im Kreis
   const N=40,eq=c.add(new THREE.InstancedMesh(P.box(.2,1,.2,.01),new THREE.MeshBasicMaterial({color:0xffffff}),N));eq.frustumCulled=false;eq.visible=false;const mm=new THREE.Matrix4(),cc=new THREE.Color();
-  const props=c.G.props.items.filter(o=>!o.own&&!o.hide);const sv=props.map(o=>({o,x:o.pos.x,y:o.pos.y,z:o.pos.z,q:o.q.clone(),a:rnd(6),s:rnd(.7,1.3),st:o.state}));for(const q of sv)q.o.state='held';
+  const props=c.G.props.items.filter(o=>!o.hide);const sv=props.map(o=>({o,x:o.pos.x,y:o.pos.y,z:o.pos.z,q:o.q.clone(),a:rnd(6),s:rnd(.7,1.3),st:o.state}));for(const q of sv)q.o.state='held';
   const beats=[1.15,1.55,1.95,2.3,2.6,2.82];let bt=0,lift=0,beat=0;
   const DJ=(k)=>st({hr:[4,0,0],ch:[14+k*8,8,0],hd:[10+k*16,0,-6],aL:[-64,-10,62],eL:[-132],aR:[-52+k*6,0,8],eR:[-36],lL:[-4,0,14],kL:10+k*16,lR:[-4,0,14],kR:10+k*16});
   const UP=st({hr:[-4,0,0],ch:[-12,0,0],hd:[-6,0,0],aL:[-64,-10,62],eL:[-132],aR:[-176,0,8],eR:[-2],lL:[-4,0,14],lR:[-4,0,14]});

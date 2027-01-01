@@ -1,4 +1,4 @@
-import {THREE,V,GeoB,P,M,toon,ink,canvasTex,rnd,clamp,lerp,ss,damp,PI,D2R,G,pick} from './core.js';
+import {THREE,V,GeoB,P,M,toon,ink,canvasTex,rnd,clamp,lerp,ss,damp,PI,D2R,G,pick} from './core.js';import {Bodies,Loot} from './phys.js';
 export const ROOM={x:7.9,z:5.4,h:4.3};
 export const SPOT={mySeat:V(-2.0,0,-3.75),opSeat:V(5.0,0,-3.75),window:V(-5.2,0,-4.7),closet:V(6.75,0,-4.35),pult:V(-6.15,0,.1),door:V(7.5,0,1.7)};
 const WALL=0xffe3a0,WALL2=0x47b39c,WOOD=0xe9a558,WOODD=0xb9713a;
@@ -8,47 +8,23 @@ export function texPlane(w,h,tex,o={}){const m=new THREE.Mesh(P.plane(w,h),toon(
 const txt=(g,s,x,y,px,c,f='Bangers',a='center')=>{g.font=`${px}px ${f}, "Arial Black", sans-serif`;g.textAlign=a;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y)};
 
 // ---------- umkippbare Moebel ----------
-const HALF={desk:[.36,.375,.58],chair:[.23,.43,.22]};
-function deskGeo(){const b=new GeoB(),c=0xffffff;
-  b.add(P.box(.68,.05,1.16,.02),0xf3bb6c,M(0,.35,0)).add(P.box(.6,.1,1.0,.02),0xd98f45,M(0,.28,0));
-  for(const x of[-.29,.29])for(const z of[-.52,.52])b.add(P.cyl(.024,.02,.66,7),0x3d63c9,M(x,0,z));
-  for(const z of[-.52,.52])b.add(P.box(.58,.035,.035,.01),0x3d63c9,M(0,-.3,z));
-  b.add(P.box(.03,.035,1.04,.01),0x3d63c9,M(.0,-.3,0));return b}
-function chairGeo(){const b=new GeoB();
-  b.add(P.box(.42,.045,.42,.02),0xffffff,M(0,.02,0)).add(P.box(.04,.24,.4,.018),0xffffff,M(.2,.29,0,0,0,-8));
-  for(const x of[-.17,.17])for(const z of[-.17,.17])b.add(P.cyl(.02,.018,.44,6),0x8a93ad,M(x,-.21,z));
-  for(const z of[-.15,.15])b.add(P.cyl(.016,.016,.32,6),0x8a93ad,M(.19,.15,z,0,0,-8));return b}
-export class Props{
-  constructor(scene){
-    this.items=[];this.onHit=null;
-    const mk=(geoB,n)=>{const g=geoB.build(),m=new THREE.InstancedMesh(g,toon({rimA:.06}),n),l=new THREE.InstancedMesh(g,ink(.9),n);m.castShadow=m.receiveShadow=true;m.frustumCulled=l.frustumCulled=false;scene.add(m,l);return{m,l}};
-    const rows=[[-2.5,-3.75,'me'],[-.1,-3.75],[2.2,-3.75],[4.5,-3.75,'op'],[-4.3,4.3],[-1.7,4.35],[1.2,4.3],[4.0,4.35],[6.3,3.9]];
-    this.im={desk:mk(deskGeo(),rows.length),chair:mk(chairGeo(),rows.length)};
-    const cc=[0xff5a4a,0x2e9bf0,0xffc62e,0x3ecf7a,0xff8a2b];
-    rows.forEach(([x,z,o],i)=>{this.add('desk',i,x,z,rnd(-.06,.06),o);this.add('chair',i,x+.62,z+rnd(-.05,.05),rnd(-.25,.25),o);this.im.chair.m.setColorAt(i,new THREE.Color(o==='me'?0xff3b2e:cc[i%5]))});
-    this.reset();
-  }
-  add(type,i,x,z,ry,own){this.items.push({type,i,own,home:V(x,HALF[type][1],z),hq:new THREE.Quaternion().setFromAxisAngle(UP,own?0:ry),pos:V(),q:new THREE.Quaternion(),vel:V(),av:V(),state:'stand',tipped:false,r:type==='desk'?.5:.28,hide:false})}
-  reset(){for(const o of this.items){o.pos.copy(o.home);o.q.copy(o.hq);o.vel.set(0,0,0);o.av.set(0,0,0);o.state='stand';o.tipped=false;o.hide=false;this.write(o)}}
-  // Moebelstueck wegschleudern
-  knock(o,dx,dz,pw=1){if(o.own||o.state==='held')return false;const first=!o.tipped;o.tipped=true;o.state='fly';
-    const k=o.type==='desk'?1:1.35;o.vel.set(dx*2.6*pw*k,(1.9+pw*1.1)*k*.9,dz*2.6*pw*k);o.av.set(dz*4.2*k+rnd(-1,1),rnd(-2,2),-dx*4.2*k+rnd(-1,1));return first}
-  push(x,z,r,vx,vz,force){ // Figur gegen Moebel: schubst oder kippt um
-    for(const o of this.items){if(o.state!=='stand'||o.hide)continue;const dx=o.pos.x-x,dz=o.pos.z-z,R=o.r+r,d2=dx*dx+dz*dz;if(d2>R*R)continue;const d=Math.sqrt(d2)||.01;
-      if(force>5.2&&!o.own){if(this.knock(o,dx/d,dz/d,clamp(force/7,.7,1.6)))this.onHit?.(o,force)}
-      else return{x:x-dx/d*(R-d),z:z-dz/d*(R-d),o}}
-    return null}
-  write(o){const{m,l}=this.im[o.type];_v2.setScalar(o.hide?0:1);const a=new THREE.Matrix4().compose(o.pos,o.q,_v2);m.setMatrixAt(o.i,a);l.setMatrixAt(o.i,a);m.instanceMatrix.needsUpdate=l.instanceMatrix.needsUpdate=true}
-  update(dt){for(const o of this.items){if(o.state==='stand'||o.state==='rest')continue;if(o.state==='held'){this.write(o);continue}
-    if(o.state==='fly'){o.vel.y-=15*dt;o.pos.addScaledVector(o.vel,dt);const w=o.av.length();if(w>.01){_q.setFromAxisAngle(_v.copy(o.av).divideScalar(w),w*dt);o.q.premultiply(_q)}
-      const X=ROOM.x-.5,Z=ROOM.z-.4;if(Math.abs(o.pos.x)>X){o.pos.x=clamp(o.pos.x,-X,X);o.vel.x*=-.4}if(Math.abs(o.pos.z)>Z){o.pos.z=clamp(o.pos.z,-Z,Z);o.vel.z*=-.4}
-      const h=HALF[o.type],mn=Math.min(...h);
-      if(o.pos.y<mn+.12&&o.vel.y<0){if(o.vel.y<-2.4){o.vel.y*=-.32;o.vel.x*=.6;o.vel.z*=.6;o.av.multiplyScalar(.5);this.onBounce?.(o)}
-        else{let bd=-2,ba=0,bs=1;for(let a=0;a<3;a++)for(const s of[1,-1]){if(a===1&&s===1)continue;_v.set(a===0?s:0,a===1?s:0,a===2?s:0).applyQuaternion(o.q);if(_v.y>bd){bd=_v.y;ba=a;bs=s}}
-          _v.set(ba===0?bs:0,ba===1?bs:0,ba===2?bs:0).applyQuaternion(o.q);o.tq=new THREE.Quaternion().setFromUnitVectors(_v,UP).multiply(o.q);o.ty=h[ba];o.state='settle';o.t=0}}}
-    else if(o.state==='settle'){o.t+=dt;const k=1-Math.exp(-14*dt);o.q.slerp(o.tq,k);o.pos.y=lerp(o.pos.y,o.ty,k);o.vel.multiplyScalar(Math.exp(-7*dt));o.pos.x+=o.vel.x*dt;o.pos.z+=o.vel.z*dt;if(o.t>.6){o.state='rest';o.q.copy(o.tq);o.pos.y=o.ty}}
-    this.write(o)}}
+// 9 Plaetze: jeder Tisch hat seinen Stuhl rechts daneben, an jedem kann man sitzen
+const CH=.62;
+export class Props extends Bodies{
+  constructor(scene){super(scene,{desk:9,chair:9},o=>{const X=ROOM.x-.45,Z=ROOM.z-.45;if(Math.abs(o.pos.x)>X){o.pos.x=clamp(o.pos.x,-X,X);o.vel.x*=-.3}if(Math.abs(o.pos.z)>Z){o.pos.z=clamp(o.pos.z,-Z,Z);o.vel.z*=-.3}});
+    const cc=[0xff5a4a,0x2e9bf0,0xffc62e,0x3ecf7a,0xff8a2b];this.seats=[[-2.5,-3.75],[-.1,-3.75],[2.2,-3.75],[4.5,-3.75],[-4.3,4.3],[-1.7,4.35],[1.2,4.3],[4.0,4.35],[6.1,3.9]].map(([x,z],i)=>({i,d:this.add('desk',x,z,rnd(-.03,.03)),c:this.add('chair',x+CH,z+rnd(-.04,.04),rnd(-.15,.15),i?cc[i%5]:0xff3b2e)}));
+    this.loot=new Loot(scene,26,i=>{const X=ROOM.x-.3,Z=ROOM.z-.3;if(Math.abs(i.p.x)>X||Math.abs(i.p.z)>Z){i.p.x=clamp(i.p.x,-X,X);i.p.z=clamp(i.p.z,-Z,Z);i.v.x*=-.4;i.v.z*=-.4;return 1}});this.reset()}
+  reset(){super.reset();const L=this.loot;if(!L)return;L.clear();const K=['pen','paper','case','pen','paper'];this.seats.forEach(({d},i)=>{L.on(K[i%3],d,rnd(-.1,.1),-.34);L.on(K[(i+1)%5],d,rnd(-.1,.1),rnd(.1,.34));if(i%2===0)L.put('bag',d.home.x+.1,null,d.home.z+(d.home.z<0?.85:-.85))});L.put('sponge',SPOT.pult.x+.28,.95,SPOT.pult.z-.15)}
+  // steht der Platz bereit?
+  ok(s){const{d,c}=s;return d.state==='stand'&&c.state==='stand'&&Math.hypot(c.pos.x-d.pos.x-CH,c.pos.z-d.pos.z)<.3}
+  free(x,z,me){if(x<-6.5||x>6.3||Math.abs(z)>4.45)return false;for(const[a,b,r]of[[x,z,.62],[x+CH,z,.3]]){const q=solids(a,b,r);if(Math.abs(q[0]-a)+Math.abs(q[1]-b)>.01)return false}
+    if(Math.hypot(x-6.9,z-1.7)<1.5||Math.hypot(x-6.8,z+3.9)<1.5||Math.hypot(x+5.2,z+4.3)<1.2)return false;return!this.seats.some(s=>s!==me&&!s.d.tipped&&Math.abs(s.d.pos.x-x)<1.4&&Math.abs(s.d.pos.z-z)<1.25)}
+  // Tisch und Stuhl aufrichten: moeglichst da, wo der Tisch liegt
+  stand(s,T=.6){const{d,c}=s;let x=d.pos.x,z=d.pos.z;const h=d.home;if(Math.hypot(h.x-x,h.z-z)<1.3&&this.free(h.x,h.z,s)){x=h.x;z=h.z}
+    else if(!this.free(x,z,s)){let b=null;for(let r=.4;r<5&&!b;r+=.35)for(let a=0;a<12;a++){const X=d.pos.x+Math.cos(a/12*PI*2)*r,Z=d.pos.z+Math.sin(a/12*PI*2)*r;if(this.free(X,Z,s)){b=[X,Z];break}}[x,z]=b||[h.x,h.z]}
+    this.right(d,x,z,_id,T);this.right(c,x+CH,z,_id,T);return{x,z}}
 }
+const _id=new THREE.Quaternion();
 // ---------- Klassenzimmer ----------
 export class Classroom{
   constructor(){
@@ -141,7 +117,7 @@ export class Classroom{
     this.rayM=new THREE.MeshBasicMaterial({map:rt,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,opacity:.42});
     this.rays=new THREE.Group();for(const[a,c]of win)for(const k of[0,1]){const w=(c-a)/2-.12,x=a+w/2+.06+k*(w+.12);const q=new THREE.BufferGeometry();const x0=x-w/2,x1=x+w/2,dx=1.5;q.setAttribute('position',new THREE.Float32BufferAttribute([x0,3.25,-D+.1,x1,3.25,-D+.1,x0+dx,.02,-.2,x1+dx,.02,-.2],3));q.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,0,0,1,0],2));q.setIndex([0,2,1,1,2,3]);this.rays.add(new THREE.Mesh(q,this.rayM))}g.add(this.rays);
     // Markierung: mein Platz
-    const my=texPlane(.5,.34,canvasTex(192,128,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#e8352e';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);txt(c,'MEIN',w/2,42,46,'#2743c9');txt(c,'PLATZ',w/2,88,46,'#2743c9')}));my.rotation.set(-PI/2,0,-.2);my.position.set(-2.55,.757,-3.5);g.add(my);
+    const my=texPlane(.5,.34,canvasTex(192,128,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#e8352e';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);txt(c,'MEIN',w/2,42,46,'#2743c9');txt(c,'PLATZ',w/2,88,46,'#2743c9')}));my.rotation.set(-PI/2,0,-.2);this.sign=my;g.add(my);
     g.traverse(o=>{o.matrixAutoUpdate=o.matrixAutoUpdate});
     this.doorA=0;this.doorT=0;this.closA=0;this.closT=0;
   }
