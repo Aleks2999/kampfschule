@@ -15,7 +15,7 @@ export const cool=l=>14-l*1.2,str=l=>.55+l*.15;
 const geo=new THREE.SphereGeometry(1,24,16),mat={};
 const glow=c=>mat[c]??=new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.7)});
 // wird aus Fighter.act gestartet; true = ausgefuehrt
-export function startPower(f,foe){const p=f.pw,G=f.G,c=f.ch.d.glow,k=str(f.pl);f.cdP=cool(f.pl);f.yaw=Math.atan2(foe.p.x-f.p.x,foe.p.z-f.p.z);f.ch.setFace('angry');f.hitDone=false;f.mv=null;
+export function startPower(f,foe){const p=f.pw,G=f.G,c=f.ch.d.glow,k=str(f.pl);if(f.cpu)for(const q of PIDS)f.cds[q]=cool(f.pl)*.75;else for(const q of PIDS)f.cds[q]=Math.max(f.cds[q]||0,2.5);f.cdP=cool(f.pl);f.yaw=Math.atan2(foe.p.x-f.p.x,foe.p.z-f.p.z);f.ch.setFace('angry');f.hitDone=false;f.mv=null;
   const h=V(f.p.x,1.1,f.p.z);G.fx.ring(h,c,.2,1.8,.3);G.fx.sparks(h,14,c,5);snd.p('charge',.5);
   if(p==='schild'){f.shT=1.3+k*1.3;f.shM??=mkShield(f);snd.p('bubble');G.fx.word('SCHILD!',h.setY(2.3),'#fff',f.ch.d.hex,.8)}
   else if(p==='turbo'){f.setSt('power',.42);f.v.x=Math.sin(f.yaw)*14;f.v.z=Math.cos(f.yaw)*14;f.inv=.2;f.rib.clear();snd.p('bigwhoosh');G.fx.dust(f.p,10,4)}

@@ -1,3 +1,4 @@
+import {DEFS} from './defs.js';
 import {THREE,V,G,clamp,lerp,damp,rnd,ss,easeOut,easeIn,easeIO,back,PI,canvasTex,D2R} from './core.js';
 import {CLIPS,GUARD,STAND,sample,Po} from './anim.js';
 import {snd} from './audio.js';
@@ -36,12 +37,12 @@ class Actor{
 }
 // ---- Mini-Film ----
 export class Cine{
-  constructor(game,att,vic,o={}){this.G=game;this.fx=game.fx;this.scene=game.scene;this.post=game.post;this.u=game.post.u;this.d=att.ch.d;this.o=o;this.t=0;this.rt=0;this.hold=0;this.ts=1;this.objs=[];this.ev=[];this.sh=[];this.camJ=0;this.darkT=0;this.over=false;this.hitDone=false;this.evaded=false;
+  constructor(game,att,vic,o={}){this.G=game;this.fx=game.fx;this.scene=game.scene;this.post=game.post;this.u=game.post.u;this.sid=o.sid||att.spc||att.ch.d.id;this.d=DEFS[this.sid];this.o=o;this.t=0;this.rt=0;this.hold=0;this.ts=1;this.objs=[];this.ev=[];this.sh=[];this.camJ=0;this.darkT=0;this.over=false;this.hitDone=false;this.evaded=false;
     this.dir=o.dir??(att.p.x<=vic.p.x?1:-1);this.saveA={x:att.p.x,z:att.p.z};
     this.A=new Actor(this,att,-2.4,90);this.B=new Actor(this,vic,2.4,-90);this.B.face('scared');
     for(const q of game.props.items)if(q.pos.z>2.6||Math.abs(q.pos.z-.4)<2.3&&Math.abs(q.pos.x)<6.4){q.hide=true;q.wasC=true;game.props.write(q)}
-    this.fx.clear();game.dropProjectiles();this.S=SPECIALS[this.d.id];this.dur=this.S.dur;this.rk=Math.max(1,this.dur/4.5);this.upd=this.S.make(this)||(()=>{});this.ev.sort((a,b)=>a[0]-b[0]);
-    for(const a of[this.A,this.B])a.snap();snd.duck(true);if(game.room?.apron)game.room.apron.visible=this.u.asp.value<1}
+    this.fx.clear();game.dropProjectiles();this.S=SPECIALS[this.sid];this.dur=this.S.dur;this.rk=Math.max(1,this.dur/4.5);this.upd=this.S.make(this)||(()=>{});this.ev.sort((a,b)=>a[0]-b[0]);
+    for(const a of[this.A,this.B])a.snap();if(game.room?.apron)game.room.apron.visible=this.u.asp.value<1}
   X(x){return x*this.dir}
   v(x,y,z){return V(this.X(x),y,z)}
   at(t,f){this.ev.push([t,f])}
@@ -79,12 +80,12 @@ export class Cine{
     const L=(a,b)=>V(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u));
     if(s.orb){const c=typeof s.c==='function'?s.c(this.t):s.c,a=lerp(s.a0,s.a1,u)*D2R,r=lerp(s.r0,s.r1,u)*(this.u.asp.value<1?s.pw:1);l=V(c[0],c[1],c[2]);p=V(c[0]+Math.sin(a)*r,lerp(s.y0,s.y1,u),c[2]+Math.cos(a)*r)}
     else{const r=f=>typeof f==='function'?f(this.t):f;p=L(r(s.p0),r(s.p1));l=L(r(s.l0),r(s.l1));if(this.u.asp.value<1&&s.pw!==1)p.sub(l).multiplyScalar(s.pw).add(l)}
-    p.x=this.X(p.x);l.x=this.X(l.x);p.y=Math.max(.12,p.y);
+    this.G.cineF=p.distanceTo(l);p.x=this.X(p.x);l.x=this.X(l.x);p.y=Math.max(.12,p.y);
     this.camJ=Math.max(0,this.camJ-dt*1.7);const j=this.camJ*this.camJ*.28;C.position.copy(p).add(_v.set(rnd(-j,j),rnd(-j,j),rnd(-j,j)));C.up.set(0,1,0);C.lookAt(l);C.rotateZ((lerp(s.roll,s.roll1,u)*this.dir+rnd(-j,j)*8)*D2R);
     let f=lerp(s.f0,s.f1,u);if(this.u.asp.value<1)f=2*Math.atan(Math.tan(f*D2R/2)*1.5)/D2R;C.fov=Math.min(120,f);C.updateProjectionMatrix();if(this.bst?.visible){this.bst.quaternion.copy(C.quaternion);this.bst.position.copy(this.bp).sub(C.position).setLength(this.bp.distanceTo(C.position)+1.3).add(C.position);this.bst.scale.setScalar(.8+(this.h0-this.hold)*.9)}}
   // Blickpunkt fuer Strahlenlinien auf dem Bildschirm
   center(p){_v.copy(p).project(this.G.cam);this.u.ctr.value.set(clamp(_v.x*.5+.5,-.3,1.3),clamp(_v.y*.5+.5,-.3,1.3))}
   end(){if(this.G.room?.apron)this.G.room.apron.visible=false;this.fx.A.m.visible=true;for(const o of this.objs){this.scene.remove(o);o.traverse?.(m=>{if(m.skeleton)m.skeleton.dispose();if(m.geometry&&!m.geometry.keep)m.geometry.dispose();if(m.material){m.material.map?.dispose();m.material.dispose()}})}for(const r of this.rs||[])this.fx.unrib(r);this.post.reset();G.dark.value=0;G.darkCol.value.set(0x0a0826);G.glowCol.value.set(0,0,0);this.G.title.hide();this.A.done();this.B.done();this.S.end?.(this);
-    for(const q of this.G.props.items)if(q.wasC){q.wasC=false;q.hide=false;this.G.props.write(q)}this.G.cam.up.set(0,1,0);snd.duck(false)}
+    for(const q of this.G.props.items)if(q.wasC){q.wasC=false;q.hide=false;this.G.props.write(q)}this.G.cam.up.set(0,1,0)}
 }
 const _v=V();const seed=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};

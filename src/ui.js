@@ -1,6 +1,6 @@
 import {DEFS} from './defs.js';
 import {snd} from './audio.js';
-import {ITEMS} from './fight.js';import {cool} from './powers.js';
+import {ITEMS} from './fight.js';import {cool,PIDS,POW} from './powers.js';
 const clamp01=x=>Math.max(0,Math.min(1,x));
 const $=s=>document.querySelector(s);
 export const KEY={light:'J',heavy:'K',block:'L',dodge:'Leer',throw:'I',special:'E',act:'F',power:'Q'};
@@ -13,8 +13,10 @@ export class UI{
   bar(side,f){const e=this.el,w=Math.max(0,f.hp/f.max),v=f.vis/f.max;this.set(side+'h',(w*100).toFixed(1),x=>{e[side+'hp'].style.transform=`scaleX(${w})`;e[side+'bar'].classList.toggle('low',w<.25)});this.set(side+'v',(v*100).toFixed(1),()=>e[side+'vis'].style.transform=`scaleX(${v})`);this.set(side+'g',f.guard|0,()=>e[side+'gd'].style.transform=`scaleX(${f.guard/100})`)}
   hud(G){const a=G.me,b=G.foe;this.bar('p',a);this.bar('f',b);
     const n=a.combo;this.set('cmb',n,v=>{this.el.combo.classList.toggle('on',v>1);if(v>1){this.el.combo.innerHTML=`<b>${v}</b> Treffer`;this.el.combo.style.animation='none';void this.el.combo.offsetWidth;this.el.combo.style.animation=''}});
-    const rdy=!a.sp&&b.hp<b.max*.25&&b.hp>0;this.set('sp',a.sp?2:rdy?1:0,v=>{this.el.bsp.className='tb sp '+(v===1?'rdy':v===2?'used':'');if(v===1&&G.phase==='fight'){snd.p('ready');this.toast(this.touch?'SPECIAL BEREIT!':'SPECIAL BEREIT! Taste E','spc')}});
+    const rdy=!a.sp&&(G.trn||b.hp<b.max*.25)&&b.hp>0;this.set('sp',a.sp?2:rdy?1:0,v=>{this.el.bsp.className='tb sp '+(v===1?'rdy':v===2?'used':'');if(v===1&&G.phase==='fight'){snd.p('ready');G.trn||this.toast(this.touch?'SPECIAL BEREIT!':'SPECIAL BEREIT! Taste E','spc')}});
     const cd=clamp01(a.cdP/cool(a.pl));this.set('pcd',Math.ceil(cd*40),()=>{this.el.bpow.style.setProperty('--cd',cd*360+'deg');this.el.bpow.classList.toggle('off',cd>0)});
+    PIDS.forEach((p,i)=>{const q=clamp01((a.cds[p]||0)/cool(a.pls?.[p]||3));this.set('c'+p,Math.ceil(q*40)+(a.pw===p?'x':''),()=>{const e=this.el.pk.children[i];e.style.setProperty('--cd',q*360+'deg');e.classList.toggle('off',q>0);e.classList.toggle('cur',a.pw===p)})});
+    this.set('pwn',a.pw,p=>{this.el.bpow.querySelector('span').textContent=POW[p].k;this.el.bpow.querySelector('svg').innerHTML=POW[p].i});this.set('spn',a.spc,v=>{this.el.bswap.textContent=DEFS[v].special+(this.touch?' ⟳':' (R)')});
     this.set('am',a.ammo+a.next,()=>{this.el.bth.querySelector('small').textContent=(this.touch?ITEMS[a.next].n.replace('kugel',''):ITEMS[a.next].n)+' ×'+a.ammo;this.el.bth.classList.toggle('off',!a.ammo)});
   }
   noise(v,on){this.set('nz',v|0,()=>{const e=this.el;e.nfill.style.transform=`scaleX(${v/100})`;e.noise.className=v>=75?'r':v>=45?'y':'g'})}
@@ -28,7 +30,7 @@ export class UI{
 }
 export class Input{
   constructor(onPress){this.k={};this.j={x:0,z:0};this.blk=false;this.onPress=onPress;this.joy=null;
-    const map={KeyJ:'light',KeyK:'heavy',KeyL:'block',Space:'dodge',KeyI:'throw',KeyU:'throw',KeyE:'special',KeyO:'special',KeyF:'act',KeyQ:'power',Enter:'ok',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+    const map={KeyJ:'light',KeyK:'heavy',KeyL:'block',Space:'dodge',KeyI:'throw',KeyU:'throw',KeyE:'special',KeyO:'special',KeyF:'act',KeyQ:'power',Digit1:'p1',Digit2:'p2',Digit3:'p3',Digit4:'p4',Digit5:'p5',KeyR:'swap',Enter:'ok',Escape:'pause',KeyP:'pause',KeyM:'mute'};
     addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;if(/^(Arrow|Space)/.test(e.code))e.preventDefault();snd.init();if(e.repeat)return;this.k[e.code]=1;const a=map[e.code];if(a)this.onPress(a,e)});
     addEventListener('keyup',e=>{this.k[e.code]=0});addEventListener('blur',()=>{this.k={};this.blk=false;this.j.x=this.j.z=0});
     const jz=$('#jz'),st=$('#stick'),kn=$('#knob');let id=null,cx=0,cy=0;

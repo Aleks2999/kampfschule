@@ -1,4 +1,6 @@
 import {clamp,lerp,easeOut,easeIn,easeIO,back,PI} from './core.js';
+// Takt der Musik (in Schlaegen), danach wippen alle
+export const BEAT={v:0};
 // Pose: kurze Schreibweise in Grad. Arme/Beine: [vor(-)/zurueck(+), drehen, nach aussen]
 const L={hp:[0,3],hr:[3,3],sp:[6,3],ch:[9,3],hd:[12,3],aL:[15,3],eL:[18,2],aR:[20,3],eR:[23,2],lL:[25,3],kL:[28,1],fL:[29,1],lR:[30,3],kR:[33,1],fR:[34,1]};
 export const NP=35;
@@ -75,8 +77,8 @@ export class Anim{
   // volle Drehungen wieder auf -180..180 zurueckrechnen
   wrap(){for(let i=3;i<6;i++){const n=Math.round(this.cur[i]/360)*360;this.cur[i]-=n;this.s[i]-=n}}
   // Atmen/Wippen
-  idle(dt,base=GUARD,amp=1,hop=0){this.t+=dt;const a=Math.sin(this.t*5.2)*amp,b=Math.cos(this.t*5.2)*amp;this.tg.set(base);const t=this.tg;
-    t[28]+=5*a+4;t[25]-=3*a+2;t[33]+=5*a+4;t[30]-=3*a+2;t[9]+=2*b;t[15]+=5*b;t[20]-=4*b;t[12]-=2*a;t[7]+=Math.sin(this.t*1.7)*3*amp;t[13]+=Math.sin(this.t*.9)*5*amp;if(hop){const q=Math.max(0,Math.sin(this.t*10.4));t[1]+=q*.05*hop;t[28]+=(1-q)*9*hop;t[33]+=(1-q)*9*hop;t[25]-=(1-q)*4*hop;t[30]-=(1-q)*4*hop;t[29]+=q*16*hop;t[34]+=q*16*hop}return t}
+  idle(dt,base=GUARD,amp=1,hop=0){this.t+=dt;const w=BEAT.v*PI,a=Math.sin(w)*amp,b=Math.cos(w)*amp;this.tg.set(base);const t=this.tg;
+    t[28]+=5*a+4;t[25]-=3*a+2;t[33]+=5*a+4;t[30]-=3*a+2;t[9]+=2*b;t[15]+=5*b;t[20]-=4*b;t[12]-=2*a;t[7]+=Math.sin(this.t*1.7)*3*amp;t[13]+=Math.sin(this.t*.9)*5*amp;if(hop){const q=Math.max(0,Math.sin(w*2));t[1]+=q*.05*hop;t[28]+=(1-q)*9*hop;t[33]+=(1-q)*9*hop;t[25]-=(1-q)*4*hop;t[30]-=(1-q)*4*hop;t[29]+=q*16*hop;t[34]+=q*16*hop}return t}
   // Laufen in Blickrichtung f (vor) und s (seitlich), sp = Tempo m/s
   move(dt,f,s,sp,base=GUARD,run=0){
     const am=clamp(sp/4.5,0,1.25);this.ph+=dt*(4.2+sp*1.75);const p=this.ph,sn=Math.sin(p),cs=Math.cos(p),t=this.tg;t.set(base);

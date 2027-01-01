@@ -129,13 +129,14 @@ function faceTex(d){
   });
 }
 export function makeGeo(d){
-  if(geoCache[d.id])return geoCache[d.id];
+  const gk=d.gk||d.id;if(geoCache[gk])return geoCache[gk];
   const b=new Build(d);if(!d.noBase)defaultBody(b,d);d.dress(b,d,P);EX[d.id]?.(b,d,P);
   const g=b.g.build(true),hr=b.r.hr;
   // gemalter Farbverlauf: unten dunkler, oben heller; Haare und Kopf mit Glanzband
   {const c=g.attributes.color,p=g.attributes.position,q=g.attributes.skinIndex,n=g.attributes.normal,H=b.r.wp[3][1],hy=H+hr*.93;for(let i=0;i<c.count;i++){const y=p.getY(i);let k=.84+.2*ss(0,H*1.05,y);const head=q.getX(i)===3||q.getX(i)>15;if(head){const r=Math.hypot(p.getX(i),y-hy,p.getZ(i))/hr;if(r>1.035)k*=.86+.22*ss(-.2,.9,n.getY(i))}else k*=.9+.12*ss(-.7,.6,n.getY(i));if(Math.max(c.getX(i),c.getY(i),c.getZ(i))>1.02)continue;c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}}
   const fg=new THREE.SphereGeometry(hr*1.012,24,18,PI/2-.98,1.96,PI/2-.86,1.78);fg.scale(1,1.06,.97);fg.translate(0,hr*.93,0);
-  return geoCache[d.id]={g,fg,r:b.r,tex:faceTex(d)};
+  if(d.recol){const c=g.attributes.color;for(let i=0;i<c.count;i++)c.setXYZ(i,...d.recol(c.getX(i),c.getY(i),c.getZ(i)))}
+  return geoCache[gk]={g,fg,r:b.r,tex:faceTex(d)};
 }
 export class Char{
   constructor(id,o={}){

@@ -1,12 +1,13 @@
-import {clamp,rnd,pick} from './core.js';
+import {clamp,rnd,pick} from './core.js';import {Music} from './music.js';
 // Alle Klaenge werden live erzeugt, keine Dateien
 class Snd{
   constructor(){this.ok=false;this.mute=false;this.mus=null;this.vol=1}
   init(){if(this.ok){if(this.c.state!=='running')this.c.resume?.().catch?.(()=>{});return}try{const c=this.c=new (window.AudioContext||window.webkitAudioContext)();this.ok=true;
     this.out=c.createGain();this.out.gain.value=this.mute?0:.8;const k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;k.attack.value=.002;k.release.value=.15;this.out.connect(k);const lg=c.createGain(),lim=c.createWaveShaper(),cv=new Float32Array(1025);lg.gain.value=.5;for(let i=0;i<1025;i++)cv[i]=Math.tanh((i/512-1)*2)*.95;lim.curve=cv;k.connect(lg);lg.connect(lim);lim.connect(c.destination);
-    this.sfx=c.createGain();this.sfx.connect(this.out);this.mg=c.createGain();this.mg.gain.value=.32;this.mf=c.createBiquadFilter();this.mf.type='lowpass';this.mf.frequency.value=16000;this.mg.connect(this.mf);this.mf.connect(this.out);
+    this.sfx=c.createGain();this.sfx.connect(this.out);this.mg=c.createGain();this.mg.gain.value=.42;this.mf=c.createBiquadFilter();this.mf.type='lowpass';this.mf.frequency.value=16000;this.mg.connect(this.mf);this.mf.connect(this.out);
     const n=c.sampleRate*1.5|0,b=this.nb=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
     const rl=c.sampleRate*1.6|0,rb=c.createBuffer(2,rl,c.sampleRate);for(let ch=0;ch<2;ch++){const e=rb.getChannelData(ch);for(let i=0;i<rl;i++)e[i]=(Math.random()*2-1)*Math.pow(1-i/rl,3.2)}this.rev=c.createConvolver();this.rev.buffer=rb;const rg=c.createGain();rg.gain.value=.5;this.rev.connect(rg);rg.connect(this.out);
+    this.M=new Music(c,this.mg,this.rev);if(this.mw)this.who(...this.mw);
     const ws=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;ws[i]=Math.tanh(x*3)}this.ws=ws;c.resume?.();
   }catch(e){this.ok=false}}
   setMute(m){this.mute=m;if(this.ok)this.out.gain.setTargetAtTime(m?0:.8,this.c.currentTime,.03)}
@@ -66,23 +67,15 @@ class Snd{
   _tick(r,x){this.t(1320*x,1320*x,.05,.22,'square',{lp:4200,rev:1})}
   _whisper(r){this.n(1800*r,3200,.35,.28,'bandpass',4,{a:.15,rev:1})}
   _slash(r){this.n(5200*r,900,.14,.5,'bandpass',1.6,{rev:1});this.t(1400*r,300,.1,.16,'triangle')}
-  duck(on){if(!this.ok)return;const t=this.c.currentTime;this.mf.frequency.setTargetAtTime(on?240:16000,t,.12);this.mg.gain.setTargetAtTime(on?.16:.32,t,.15)}
-  // --- Musik: kleiner Sequenzer ---
-  music(n){if(this.mus===n)return;this.mus=n;this.st=0;if(this.ok)this.nt=this.c.currentTime+.05}
-  tick(){if(!this.ok||!this.mus||this.c.state!=='running')return;const S=SONG[this.mus];if(!S)return;const c=this.c;if(!this.nt||this.nt<c.currentTime-.3)this.nt=c.currentTime+.03;const sp=60/S.bpm/4;
-    while(this.nt<c.currentTime+.14){const at=this.nt-c.currentTime,i=this.st%16,bar=(this.st>>4)%S.ch.length,rt=S.ch[bar],o={to:this.mg,at};
-      if(S.k[i]==='x')this.t(150,42,.2,.95,'sine',o);if(S.s[i]==='x'){this.n(1900,900,.14,.5,'bandpass',.8,o);this.t(210,120,.08,.3,'triangle',o)}if(S.h[i]!=='.')this.n(9000,7000,S.h[i]==='o'?.14:.035,.17,'highpass',1,o);
-      const b=S.b[i];if(b!=='.')this.t(mid(rt-24+ +b),mid(rt-24+ +b),sp*1.7,.42,'sawtooth',{...o,lp:S.lp||520});
-      const m=S.m[((this.st>>4)%2)%S.m.length]?.[i];if(m!==undefined&&m!==null)this.t(mid(rt+12+m),mid(rt+12+m),sp*1.9,.15,S.w||'square',{...o,lp:2600,rev:1});
-      if(S.c[i]==='x')for(const q of S.minor?[0,3,7]:[0,4,7])this.t(mid(rt+q),mid(rt+q),sp*2.2,.08,'sawtooth',{...o,lp:1900});
-      this.st++;this.nt+=sp}}
+  duck(on){if(!this.ok)return;const t=this.c.currentTime;this.mf.frequency.setTargetAtTime(on?240:16000,t,.12);this.mg.gain.setTargetAtTime(on?.18:.42,t,.15)}
+  // --- Musik (siehe music.js) ---
+  music(n,o){this.want=n;this.wo=o;if(this.ok&&this.M)this.M.play(n,o)}
+  who(a,b){this.mw=[a,b];if(this.M){this.M.me=a;this.M.foe=b}}
+  // Stimmung: e = Energie 0..1, fin = Entscheidung (Musik geht hoeher)
+  mood(e,fin){const M=this.M;if(!M)return;M.E+=(e-M.E)*.05;if(M.mus==='fight'&&fin&&!M.up){M.up=2;M.jump(4)}}
+  beat(t){return this.ok&&this.M?.mus&&this.c.state==='running'?this.M.beat:t*2}
+  ping(i){if(this.ok&&!this.mute)this.M.ping(i)}
+  sting(id){if(this.ok&&!this.mute)this.M.sting(id)}
+  tick(){if(!this.ok||this.c.state!=='running')return;const M=this.M;if(M.mus!==(this.want??null))M.play(this.want,this.wo);M.warm();M.tick()}
 }
-const mid=n=>440*Math.pow(2,(n-69)/12),_=null;
-const SONG={
-  menu:{bpm:104,ch:[57,57,62,64],k:'x..x..x.x..x....',s:'....x.......x..x',h:'x.x.x.x.x.x.x.xo',b:'0..0..7.0..0.5.7',c:'..x...x...x...x.',minor:1,m:[[0,_,3,_,7,_,_,5,_,3,_,_,0,_,_,_],[_,_,7,_,10,_,7,_,5,_,3,_,5,_,_,_]]},
-  fight:{bpm:138,ch:[52,52,55,50],k:'x...x...x...x.x.',s:'....x.......x...',h:'x.xxx.xxx.xxx.xo',b:'0.00.0300.00.753'.replace(/ /g,''),c:'x.....x.....x...',minor:1,lp:700,m:[[0,_,_,3,_,_,7,_,_,_,5,_,3,_,_,_],[_,_,_,_,_,_,_,_,7,_,10,_,12,_,10,7]]},
-  sneak:{bpm:96,ch:[57,56,57,52],k:'................',s:'................',h:'....x.......x...',b:'0...3...5...3.2.',c:'................',minor:1,w:'triangle',m:[[0,_,_,_,3,_,_,_,6,_,_,_,5,_,_,_],[_,_,_,_,_,_,_,_,_,_,11,_,12,_,_,_]]},
-  chase:{bpm:168,ch:[52,53,52,55],k:'x...x...x...x...',s:'..x...x...x...x.',h:'xxxxxxxxxxxxxxxx',b:'0070030700700530',c:'..x...x...x...x.',minor:1,lp:900,m:[[12,_,11,_,12,_,7,_,8,_,7,_,3,_,7,_],[12,_,15,_,14,_,12,_,11,_,8,_,7,_,_,_]]},
-  yard:{bpm:118,ch:[60,65,67,60],k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',b:'0...7...0...7.5.',c:'..x...x...x...x.',m:[[4,_,7,_,12,_,7,_,9,_,7,_,4,_,_,_],[2,_,4,_,7,_,4,_,2,_,_,_,0,_,_,_]]}
-};
 export const snd=new Snd();

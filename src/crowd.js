@@ -1,3 +1,4 @@
+import {BEAT} from './anim.js';
 // Mitschueler: viele Figuren mit wenigen Zeichenaufrufen (jedes Koerperteil einmal, vielfach gezeichnet)
 import {THREE,V,GeoB,P,M,toon,ink,rnd,pick,clamp,lerp,damp,angDiff,PI} from './core.js';
 const SK=[0xf6cfa8,0xe8ae7e,0xc98a5a,0x9a6238,0x6e4326],HA=[0x2a1c16,0x5a3418,0x8a5526,0xe8b84a,0xc8502a,0x1c1a28,0xf07aa8,0x3a8fd8],SH=[0xff5a4a,0x2e9bf0,0xffc62e,0x3ecf7a,0xb06cf0,0xff8a2b,0xffffff,0xf06cae,0x27c4c4],PA=[0x2f4272,0x3a3a4a,0x6a4a34,0x24506a,0x5a6a8a,0x402a52];
@@ -31,7 +32,7 @@ export class Crowd{
   draw(dt,c){const I=this.im;this.ct={};for(const k in I)this.ct[k]=0;
     for(const o of this.k){const i=o.i;if(!o.on||c&&(Math.abs(o.p.x-c.x)>17||o.p.z-c.z>8||o.p.z-c.z<-16)){o.ph+=dt*6;o.t+=dt;continue}
       o.t+=dt;const run=clamp(o.v/5),w=o.v>.25;o.ph+=dt*(w?5+o.v*2.1:0);const sn=Math.sin(o.ph),sit=o.st==='sit',ch=o.st==='cheer',th=o.st==='throw',tp=o.st==='trip';
-      const hop=ch?Math.abs(Math.sin(o.t*7+o.seed))*.2:w?Math.abs(Math.cos(o.ph))*.05*(1+run):0,br=Math.sin(o.t*3+o.seed)*.02;
+      const hop=ch?Math.abs(Math.sin(BEAT.v*PI+(o.i&1)*PI/2))*.24:w?Math.abs(Math.cos(o.ph))*.05*(1+run):0,br=Math.sin(o.t*3+o.seed)*.02;
       const hy=sit?.42:.62,tilt=tp?-.9:sit?.05:w?.12+run*.2:0,sq=1+(ch?Math.sin(o.t*14+o.seed*2)*.05:br);
       const rx=o.rx||0,pu=o.st==='punch',ki=o.st==='kick',hi=o.st==='hit',fl=o.st==='fly',gd=o.st==='guard',pn=o.st==='panic',tu=o.tw||0,ht=tu<.45?-tu/.45*.3:tu<.65?.45:.45*(1-(tu-.65)/.35);
       _r.copy(mat(o.p.x,o.p.y+o.y+hop+(fl?.7*(1-Math.cos(rx))*Math.min(1,o.y+o.p.y):0),o.p.z,rx,o.yaw+(o.spin||0),0,o.s));
