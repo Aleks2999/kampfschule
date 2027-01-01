@@ -93,7 +93,7 @@ export class Story{
   toHall(gap,quiet,via){const G=this.G,me=G.me,H=this.hall,win=via==='window';G.ui.act('');G.ui.count(-1);this.reset2();G.phase='hall';this.quiet=quiet;this.ht=0;this.st='run';G.room.g.visible=G.propG.visible=false;H.g.visible=true;H.build(win?'window':'door',G.sv.diff);
     this.J.forEach((j,i)=>{j.show();j.ch.setFace('neutral');j.p.set(wx(i?45:24),0,wz(i?21:37));j.f=H.way(j.p)});
     G.foe.ch.g.visible=G.foe.blob.visible=false;me.p.set(H.start.x,0,H.start.z);me.yaw=win?PI:PI/2;me.v.set(0,0,0);me.st='pose';me.ghost=true;me.jy=0;me.jv=0;me.trip=0;me.sg=.6;me.slip=0;me.va=null;me.run=false;me.ls=null;me.hold=null;this.hidG(false);me.an.cur.set(STAND);me.ch.setFace('scared');
-    const T=this.T;T.show();T.ch.setFace('angry');T.p.set(wx(win?19.5:20.6),0,wz(23.5));T.yaw=PI/2;T.wait=gap/6.4;T.stun=T.slow=T.sk=T.rs=0;T.lost=false;T.v=V();T.lp=V();this.fT=0;this.gp=gap;this.lead=V();this.shT=0;this.hs=null;this.hid=null;this.ex=-1;this.nx={leicht:90,mittel:130,schwer:170}[G.sv.diff];this.ms=0;
+    const T=this.T;T.show();T.ch.setFace('angry');T.p.set(wx(win?19.5:20.6),0,wz(23.5));T.yaw=PI/2;T.wait=gap/6.4;T.stun=T.slow=T.sk=T.rs=0;T.lost=false;T.v=V();T.lp=V();this.fT=0;this.gp=gap;this.lead=V();this.shT=0;this.hs=null;this.hid=null;this.ex=-1;this.rt=0;this.nx={leicht:28,mittel:34,schwer:40}[G.sv.diff];this.ms=0;
     G.ui.show('run');G.ui.big(quiet?'LEISE RAUS!':'LAUF!','go',900);G.ui.loot(null,null);G.ui.st(0);G.ui.run(0);snd.p('bell');snd.music('chase');G.camSnap=true;G.fx.clear();G.post.u.flashA.value=.8;setTimeout(()=>{if(this.st==='run')G.ui.toast('Die Schule ist endlos. Wie weit kommst du?','',2600)},900)}
   reset2(){this.fan.visible=false;for(const m of this.marks)m.m.visible=false;this.el.className='';this.sT=0}
   jump(){const me=this.G.me;if(this.hs)return this.hallAct();if(this.G.phase==='hall'&&this.st==='run'&&me.jy<=0&&me.trip<=0&&!me.va){me.jv=6.1;me.jy=.001;me.kick(4);me.fl=rnd()<.35?1:0;snd.p('dodge');this.G.fx.dust(me.p,5,2)}}
@@ -125,7 +125,7 @@ export class Story{
         if(hit?.win&&me.trip<=0){const h=hit.h,t=h?vz:vx;if(Math.abs(t)>2.2){const s=Math.sign(t);me.va={t:0,x0:me.p.x,z0:me.p.z,x1:h?clamp(me.p.x,hit.X-.4,hit.X+.4):hit.X+s*1.15,z1:h?hit.Z+s*1.15:clamp(me.p.z,hit.Z-.4,hit.Z+.4)};me.jy=.05;snd.p('dodge');G.fx.word('HOPP!',V(hit.X,2.4,hit.Z),'#fff','#2e9bf0',.9);this.vau=(this.vau||0)+1}}
         else if(hit?.b&&vl>3&&me.jy<.5)this.topple(hit.b,vx/vl,vz/vl,vl);
         else if(vl>.5&&me.jy<.5){const q=H.bod.push(me.p.x,me.p.z,.26,vx,vz,vl);if(q){me.p.x=q.x;me.p.z=q.z;if(q.kick)me.v.multiplyScalar(Math.exp(-3*dt));else if(!q.bl)snd.p('clatter')}}}
-      const vv=Math.hypot(me.v.x,me.v.z);me.run=vv>2;me.p.y=me.jy;if(vv>1&&me.trip<=0){sc.m+=Math.min(vv,9)*dt;G.ui.run(Math.floor(sc.m))}if(vv>.6){const ty=Math.atan2(me.v.x,me.v.z),df=angDiff(me.yaw,ty);me.ln=damp(me.ln||0,clamp(-df*26,-24,24),9,dt);me.yaw+=df*(1-Math.exp(-15*dt))}else me.ln=damp(me.ln||0,0,9,dt);
+      const vv=Math.hypot(me.v.x,me.v.z);me.run=vv>2;me.p.y=me.jy;if(vv>1&&me.trip<=0){this.rt+=dt;sc.m+=Math.min(vv,9)*dt;G.ui.run(Math.floor(sc.m))}if(vv>.6){const ty=Math.atan2(me.v.x,me.v.z),df=angDiff(me.yaw,ty);me.ln=damp(me.ln||0,clamp(-df*26,-24,24),9,dt);me.yaw+=df*(1-Math.exp(-15*dt))}else me.ln=damp(me.ln||0,0,9,dt);
       const an=me.an;let tg;if(me.va)tg=CLIPS.vault;else if(me.jy>0){tg=CLIPS.jump;if(me.fl){an.tg.set(CLIPS.tuck);tg=an.tg;me.fa=(me.fa||0)+dt*560;tg[3]=Math.min(360,me.fa)}}else if(me.trip>0)tg=CLIPS.trip;else if(vv>.7)tg=an.move(dt,1,0,vv*.72,STAND,1);else tg=an.idle(dt,STAND,1.4);if(me.jy<=0){if(me.fa)an.wrap();me.fa=0}
       if(tg!==CLIPS.trip&&!me.va&&!me.fl)tg===an.tg&&(tg[5]+=me.ln);if(me.thr>0&&tg===an.tg){tg[20]=me.low?-50:-90;tg[23]=-6;tg[22]=10;if(me.low)tg[9]+=34}me.ch.air=me.fl&&me.jy>0;an.to(tg,me.jy>0||me.trip>0?22:20,dt);me.squash(dt);me.pushPose();me.ch.dyn(dt);
       me.stp=(me.stp||0)+dt*vv;if(me.stp>1.9&&me.jy<=0){me.stp=0;snd.p('step',1.6);G.fx.dust({x:me.p.x-me.v.x*.05,y:0,z:me.p.z-me.v.z*.05},1,.9)}
@@ -143,8 +143,8 @@ export class Story{
       if((this.fT-=dt)<=0){this.fT=.18;H.tc.fill(-1);H.bfs(H.tc,[H.cell(me.p)],false,70)}
       let run=0;const pd=H.tc[H.near(H.tc,T.p)]??70;for(const q of['slow','stun'])if(T[q]>0)T[q]-=dt;
       if(T.lost){T.lt+=dt;if(!this.hs&&(T.rs-=dt)<=0){T.lost=false;this.say(pick(['DA DRÜBEN!','HAB DICH GESEHEN!']),1,1300);snd.p('alarm')}}
-      if(!T.lost&&T.wait<=0&&(pd>26||pd<0)){const q=H.spot(me.p,19,25);if(q){T.p.set(q.x,0,q.z);T.v.set(0,0,0);T.lp.copy(T.p)}}
-      if(T.wait>0){T.wait-=dt;T.ch.g.visible=T.blob.visible=T.wait<=.05;if(T.wait<=0){if(Math.hypot(T.p.x-me.p.x,T.p.z-me.p.z)<8){const q=H.spot(me.p,10,15);if(q){T.p.set(q.x,0,q.z);T.v.set(0,0,0);T.lp.copy(T.p)}}this.say(pick(['STEHEN BLEIBEN!','SOFORT HIERHER!']),1,1400);snd.p('alarm')}}
+      if(!T.lost&&T.wait<=0&&(pd>26||pd<0)){const q=this.behind(19,25);if(q){T.p.set(q.x,0,q.z);T.v.set(0,0,0);T.lp.copy(T.p)}}
+      if(T.wait>0){T.wait-=dt;T.ch.g.visible=T.blob.visible=T.wait<=.05;if(T.wait<=0){{/* sie kommt da heraus, wo du losgerannt bist */const o=H.start,a=nx(o.x,me.p.x),b=nz(o.z,me.p.z),q=Math.hypot(a-me.p.x,b-me.p.z)>7.5?{x:a,z:b}:this.behind(10,16);if(q){T.p.set(q.x,0,q.z);T.v.set(0,0,0);T.lp.copy(T.p)}}this.say(pick(['STEHEN BLEIBEN!','SOFORT HIERHER!']),1,1400);snd.p('alarm')}}
       else if(T.stun<=0){let sp=tsp*(pd>16?1.4:pd>10?1.22:pd>6?1.07:1)*(T.slow>0?.55:1)*Math.min(1,.5+this.ht*.2),q;
         if(T.lost){if(T.lt<2.6&&Math.hypot(T.look.x-T.p.x,T.look.z-T.p.z)>2.2&&T.f<0){sp=3.6;q=H.next(H.tc,T.p,_w,2)}else{if(T.f<0){T.f=H.way(T.p,26);T.hm=1.1;this.say(pick(['Wo steckt das Kind?','Hmmm …','Eben war hier noch wer!']),0,1500)}T.hm-=dt;sp=T.hm>0?0:2.7;const F=H.F[T.f];if(F[H.cell(T.p)]<2){T.f=H.way(T.p,26);T.hm=.9}q=H.next(F,T.p,_w,2)}q??=me.p}
         else q=H.clear(T.p.x,T.p.z,me.p.x,me.p.z,.3)?me.p:H.next(H.tc,T.p,_w)||me.p;
@@ -157,8 +157,8 @@ export class Story{
       U.vig.value=lerp(.72,.25,ss(1.2,5.5,gp));U.spd.value=damp(U.spd.value,gp<3&&!this.hs?.32:0,5,rdt);
       // Endlos: ab und zu geht in der Naehe ein Ausgang auf. Raus oder weiterrennen?
       const DG=i=>{const F=H.GF[i],c=H.near(F,me.p);return c<0?-1:F[c]};
-      if(this.ex<0&&sc.m>this.nx&&!this.hs){let b=-1,bs=99;H.gates.forEach((e,i)=>{const D=DG(i);if(D<9||D>34)return;const s=Math.abs(D-17);if(s<bs){bs=s;b=i}});if(b>=0){this.ex=b;H.setGate(H.gates[b],true);snd.p('ready');G.ui.toast('Ein Ausgang ist offen! Raus oder weiterrennen?','spc',2800)}}
-      H.arrow.visible=false;if(this.ex>=0){const e=H.gates[this.ex],D=DG(this.ex);if(D>46||D<0){H.setGate(e,false);this.ex=-1;this.nx=sc.m+110}
+      if(this.ex<0&&this.rt>this.nx&&!this.hs){let b=-1,bs=99;H.gates.forEach((e,i)=>{const D=DG(i);if(D<44||D>75)return;const s=Math.abs(D-54);if(s<bs){bs=s;b=i}});if(b>=0){this.ex=b;H.setGate(H.gates[b],true);snd.p('ready');G.ui.toast('Ein Ausgang ist offen! Folge dem Pfeil oder renn weiter!','spc',2800)}}
+      H.arrow.visible=false;if(this.ex>=0){const e=H.gates[this.ex],D=DG(this.ex);if(D>88||D<0){H.setGate(e,false);this.ex=-1;this.nx=this.rt+20}
         else{const o=(me.p.x-e.p.x)*e.ox+(me.p.z-e.p.z)*e.oz;if(o>.35&&Math.hypot(me.p.x-e.p.x,me.p.z-e.p.z)<3){U.spd.value=0;H.loot.mark=null;me.hold=null;return this.escape('door')}
           H.arrow.visible=!this.hs;const q=H.next(H.GF[this.ex],me.p,_w,6)||e.p,a=D<5?Math.atan2(e.p.x-me.p.x,e.p.z-me.p.z):Math.atan2(q.x-me.p.x,q.z-me.p.z);H.arrow.position.set(me.p.x+Math.sin(a)*1.6,.07,me.p.z+Math.cos(a)*1.6);H.arrow.rotation.set(-PI/2,0,a+PI);H.arrow.scale.setScalar(1+.12*Math.sin(time*8))}}
       if(Math.floor(sc.m/250)>this.ms){this.ms=Math.floor(sc.m/250);snd.p('perfect');G.ui.big(this.ms*250+' m!','go',800)}
@@ -169,6 +169,8 @@ export class Story{
     H.update(dt,G,me,T.wait>0?null:T,time);
     const S=G.sun;S.position.set(me.p.x-5,11,me.p.z+6);S.target.position.set(me.p.x,0,me.p.z-1);S.target.updateMatrixWorld();
     const L=this.lead;L.x=damp(L.x,me.v.x*.34,2.2,rdt);L.z=damp(L.z,me.v.z*.3,2.2,rdt);const c=this.hs?.45:ss(6,2,this.gp??9),g=this.st==='grab'?1:0;G.camTo([me.p.x+L.x*.55,lerp(9.6,7.9,c)-g*3.6,me.p.z+L.z*.6+lerp(7.8,6.4,c)-g*1.6],[me.p.x+L.x,.7,me.p.z+L.z-.5],44,rdt,8);if(this.sT>0&&(this.sT-=rdt)<=0)this.el.className='';this.place()}
+  // Platz hinter dem Spieler: sie soll nie ploetzlich von vorn kommen
+  behind(a,b){const H=this.hall,me=this.G.me;let r=null,bs=1e9;for(let i=0;i<14;i++){const q=H.spot(me.p,a,b);if(!q)continue;const dx=q.x-me.p.x,dz=q.z-me.p.z,w=H.tc[H.near(H.tc,q)]??-1;if(w<0)continue;const s=(dx*me.v.x+dz*me.v.z)/Math.hypot(dx,dz)+Math.abs(w*1.5-(a+b)/2)*.12;if(s<bs){bs=s;r=q}}return r}
   topple(o,x,z,v,t){const G=this.G,me=G.me;if(!this.hall.bod.knock(o,x,z,clamp(v/7,.7,1.3)))return;snd.p('desk');snd.p('clatter');G.trauma(.3);if(!t){me.v.multiplyScalar(.5);me.kick(-3);this.tip=(this.tip||0)+1;G.fx.word(pick(['RUMMS!','KRACH!','KIPP!']),V(o.pos.x,2.1,o.pos.z),'#ffe14a','#e8352e',.9)}}
   trip(o){const G=this.G,me=G.me;me.trip=.5;me.kick(-4);me.sg=1.3;me.jy=0;me.jv=0;G.stop(.07);G.trauma(.5);snd.p('clatter');const h=V(me.p.x+me.v.x*.05,1,me.p.z+me.v.z*.05);if(o.k==='bag')G.fx.papers(h,12,3.5);G.fx.hit(h,1,0xffe14a);G.fx.word(pick(['RUMMS!','KLONK!','AUTSCH!']),h.clone().setY(2.3),'#ffe14a','#e8352e',1);if(o.k==='bucket')G.fx.drops(h,18,0x8fe0ff,5,.14);me.ch.setFace('hurt');setTimeout(()=>me.ch.setFace('scared'),500)}
   caught(){const G=this.G;this.st='grab';this.gt=0;G.stop(.12);G.trauma(.7);snd.p('heavy');snd.music(null);this.say('HAB ICH DICH!',1,1200);G.me.ch.setFace('scared');G.fx.word('ERWISCHT!',V(G.me.p.x,2.7,G.me.p.z),'#fff','#e8352e',1.5)}
