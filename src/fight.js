@@ -20,7 +20,7 @@ export function itemMesh(k){if(!itemGeo[k]){const b=new GeoB();
 const _v=V();
 export class Fighter{
   constructor(game,ch,cpu){this.G=game;this.ch=ch;this.an=new Anim(ch);this.cpu=cpu;const s=ch.d.stat;this.p=ch.g.position;
-    this.spd=3.5+s.tempo*.34;this.rate=.9+s.tempo*.045;this.pow=.74+s.kraft*.1;this.max=225+s.leben*33;this.style=STYLE[ch.d.style];this.sta=STANCE[ch.d.id]||GUARD;this.hop={box:1,swift:1,kick:.8,smart:.3,wild:.4}[ch.d.style]||0;this.pw=HOME[ch.d.id];this.pl=3;
+    this.spd=3.5+s.tempo*.34;this.rate=.9+s.tempo*.045;this.pow=.74+s.kraft*.1;this.max=400+s.leben*58;this.style=STYLE[ch.d.style];this.sta=STANCE[ch.d.id]||GUARD;this.hop={box:1,swift:1,kick:.8,smart:.3,wild:.4}[ch.d.style]||0;this.pw=HOME[ch.d.id];this.pl=3;
     this.rib=game.fx.rib(14,ch.d.glow,.26,{life:.13,hot:1.5,a:.75});this.blob=game.fx.blob(.55*(ch.r.w>1.2?1.35:1));this.reset()}
   kick(x){this.vq+=x}
   // Stauchen und Strecken
@@ -114,6 +114,7 @@ export class Fighter{
   pushPose(){const p=this.p,an=this.an;an.apply(!this.noAuto);this.ch.g.rotation.y=this.yaw;this.ch.body.position.set(this.shk>0?rnd(-.05,.05):0,0,this.shk>0?rnd(-.05,.05):0);
     this.ch.flash(this.flT>0?.85:0);this.blob.position.set(p.x,.013,p.z);this.blob.scale.setScalar(clamp(1-p.y*.25,.4,1))}
   strike(foe){const G=this.G,m=this.mv,dx=foe.p.x-this.p.x,dz=foe.p.z-this.p.z,d=Math.hypot(dx,dz)||.01;
+    G.gang?.sweep(this,m,foe);if(G.phase!=='fight'&&!G.demo)return;
     const ok=d<m.r+.12&&(Math.sin(this.yaw)*dx+Math.cos(this.yaw)*dz)/d>.35&&foe.p.y<1.6;
     if(m.big&&this.mn==='smash'){const q={x:this.p.x+dx/d*.9,y:0,z:this.p.z+dz/d*.9};G.fx.dust(q,12,4.4);G.fx.crack(q,1.25,this.ch.d.glow);G.trauma(.35)}
     if(!ok){return}

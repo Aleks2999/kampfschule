@@ -33,12 +33,14 @@ export class Crowd{
       o.t+=dt;const run=clamp(o.v/5),w=o.v>.25;o.ph+=dt*(w?5+o.v*2.1:0);const sn=Math.sin(o.ph),sit=o.st==='sit',ch=o.st==='cheer',th=o.st==='throw',tp=o.st==='trip';
       const hop=ch?Math.abs(Math.sin(o.t*7+o.seed))*.2:w?Math.abs(Math.cos(o.ph))*.05*(1+run):0,br=Math.sin(o.t*3+o.seed)*.02;
       const hy=sit?.42:.62,tilt=tp?-.9:sit?.05:w?.12+run*.2:0,sq=1+(ch?Math.sin(o.t*14+o.seed*2)*.05:br);
-      _r.copy(mat(o.p.x,o.p.y+o.y+hop,o.p.z,0,o.yaw+(o.spin||0),0,o.s));
-      const T=_r.clone().multiply(mat(0,hy,0,tilt,w?sn*.12:Math.sin(o.t*1.3+o.seed)*.08,ch?Math.sin(o.t*7+o.seed)*.1:0,1,sq));
+      const rx=o.rx||0,pu=o.st==='punch',ki=o.st==='kick',hi=o.st==='hit',fl=o.st==='fly',gd=o.st==='guard',pn=o.st==='panic',tu=o.tw||0,ht=tu<.45?-tu/.45*.3:tu<.65?.45:.45*(1-(tu-.65)/.35);
+      _r.copy(mat(o.p.x,o.p.y+o.y+hop+(fl?.7*(1-Math.cos(rx))*Math.min(1,o.y+o.p.y):0),o.p.z,rx,o.yaw+(o.spin||0),0,o.s));
+      const T=_r.clone().multiply(mat(0,hy,0,pu?ht:ki?-ht*.8:hi?-.35:gd?tilt+.12:tilt,w?sn*.12:Math.sin(o.t*1.3+o.seed)*.08,ch?Math.sin(o.t*7+o.seed)*.1:0,1,sq));
       this.put('t',i,T);if(o.bag&&!sit)this.put('b',i,T);
       const Hh=T.clone().multiply(mat(0,.46,.0,-tilt*.7+(ch?-.18:0)+(sit?.16:0),(o.look||0)+(w?-sn*.1:Math.sin(o.t*.9+o.seed*3)*.25),Math.sin(o.t*2.1+o.seed)*.05));this.put('h',i,Hh);this.put('ey',i,Hh);this.put(o.hs,i,Hh);
-      for(let j=0;j<2;j++){const s=j?-1:1,A=w?sn*s*(.5+run*.55):0,lx=sit?-1.5:tp?-.5+j*.6:-A;const L=_r.clone().multiply(mat(s*.085,hy,0,lx,0,s*.04));this.put('l',i*2+j,L);this.put('s',i*2+j,L);
+      for(let j=0;j<2;j++){const s=j?-1:1,A=w?sn*s*(.5+run*.55):0,lx=sit?-1.5:tp?-.5+j*.6:-A;const L=_r.clone().multiply(mat(s*.085,hy,0,ki&&j===o.pj?(tu<.45?tu*1.2:tu<.65?-1.55:-1.55*(1-(tu-.65)/.35)):fl?Math.sin(o.t*22+j*3)*.9:lx,0,s*.04));this.put('l',i*2+j,L);this.put('s',i*2+j,L);
         let ax=A*1.1,az=s*.16;if(ch){ax=-2.8+Math.sin(o.t*14+o.seed+j)*.3;az=s*.3}else if(tp){ax=-2;az=s*.9}else if(sit){ax=-.95;az=s*-.1}else if(o.st==='chat'&&j===(o.i&1)){ax=-.9+Math.sin(o.t*4+o.seed)*.4;az=s*.35}
+        if(gd||pu||ki){ax=(j?-1.75:-1.05)+Math.sin(o.t*8+o.seed+j*2)*.2;az=s*-.3;if(pu&&j===o.pj){ax=tu<.45?-1.3+tu*4:tu<.65?-1.7:-1.5;az=0}}else if(hi){ax=-.7;az=s*.8}else if(fl||pn){ax=-2.7+Math.sin(o.t*20+j*2+o.seed)*.5;az=s*.5}else if(o.st==='down'){ax=-2.2+j*.9;az=s*.7}
         if(th&&j){const u=o.tw||0;ax=u<.55?lerp(-.3,-3.3,u/.55):lerp(-3.3,-.6,(u-.55)/.45)}
         this.put('a',i*2+j,T.clone().multiply(mat(s*.2,.35,0,ax,0,az)))}}
     for(const k in I){const q=I[k];q.m.count=q.o.count=this.ct[k];q.m.visible=this.ct[k]>0;q.o.visible=q.m.visible&&k!=='ey';q.m.instanceMatrix.needsUpdate=true;q.m.instanceColor.needsUpdate=true}}
