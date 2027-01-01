@@ -160,7 +160,7 @@ export class Story{
       if(this.ex<0&&this.rt>this.nx&&!this.hs){let b=-1,bs=99;H.gates.forEach((e,i)=>{const D=DG(i);if(D<44||D>75)return;const s=Math.abs(D-54);if(s<bs){bs=s;b=i}});if(b>=0){this.ex=b;H.setGate(H.gates[b],true);snd.p('ready');G.ui.toast('Ein Ausgang ist offen! Folge dem Pfeil oder renn weiter!','spc',2800)}}
       H.arrow.visible=false;if(this.ex>=0){const e=H.gates[this.ex],D=DG(this.ex);if(D>88||D<0){H.setGate(e,false);this.ex=-1;this.nx=this.rt+20}
         else{const o=(me.p.x-e.p.x)*e.ox+(me.p.z-e.p.z)*e.oz;if(o>.35&&Math.hypot(me.p.x-e.p.x,me.p.z-e.p.z)<3){U.spd.value=0;H.loot.mark=null;me.hold=null;return this.escape('door')}
-          H.arrow.visible=!this.hs;const q=H.next(H.GF[this.ex],me.p,_w,6)||e.p,a=D<5?Math.atan2(e.p.x-me.p.x,e.p.z-me.p.z):Math.atan2(q.x-me.p.x,q.z-me.p.z);H.arrow.position.set(me.p.x+Math.sin(a)*1.6,.07,me.p.z+Math.cos(a)*1.6);H.arrow.rotation.set(-PI/2,0,a+PI);H.arrow.scale.setScalar(1+.12*Math.sin(time*8))}}
+          H.arrow.visible=!this.hs;const q=H.next(H.GF[this.ex],me.p,_w,6)||e.p,a=D<5?Math.atan2(e.p.x-me.p.x,e.p.z-me.p.z):Math.atan2(q.x-me.p.x,q.z-me.p.z);H.arrow.position.set(me.p.x+Math.sin(a)*2,.07,me.p.z+Math.cos(a)*2);H.arrow.rotation.set(-PI/2,0,a+PI);H.arrow.scale.setScalar(1.9+.16*Math.sin(time*8))}}
       if(Math.floor(sc.m/250)>this.ms){this.ms=Math.floor(sc.m/250);snd.p('perfect');G.ui.big(this.ms*250+' m!','go',800)}
       if((this.mT=(this.mT||0)+rdt)>.06){this.mT=0;H.drawMap(G.ui.el.mini,me,T,time)}
       if(T.wait<=0&&T.stun<=0&&!me.va&&!T.lost&&gp<(this.hs?this.hs.p?1.9:1.25:.85)&&(!this.hs||this.hs.seen)){if(this.hs?.p){this.hidG(false);me.p.z-=.9}this.hs=null;G.ui.act('');this.caught()}}
