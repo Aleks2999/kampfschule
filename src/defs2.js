@@ -76,7 +76,7 @@ formel:{id:'formel',name:'Formel',role:'Das Mathe-Genie',special:'Endergebnis',d
     b.add('hips',P.box(.35,.05,.27,.02),0x3a2418,0,.07,0);b.add('hips',P.box(.1,.15,.05,.012),0x22304f,.17,.0,.06,0,60,0).add('hips',P.box(.07,.04,.02,.004),0x9fffb0,.19,.04,.078,0,60,0);b.add('chest',P.cyl(.012,.012,.11,6),0xffd21e,-.12,.08,.15)}},
 schatten:{id:'schatten',name:'Schatten',role:'Der Stille',special:'Nachtstunde',desc:'Sagt kein Wort. Teilt sich in acht Schattenkopien.',
   stat:{tempo:5,kraft:4,leben:1},glow:0x8f6bff,hex:'#6a4dff',style:'swift',win:'schatten',body:{w:.9,h:1.04,l:.86,hr:.255,leg:1.04},dyn:[[0,0,0],[0,0,0],[0,.1,0],[.06,.17,-.15]],dynR:[0,0,0,[.5,0,.1]],
-  col:{skin:0xe6d9e8,main:0x2b2350},pants:{col:0x17132a,len:.98,bag:.0},sleeve:{len:.97,col:0x2b2350,fat:.012},glove:0x17132a,shoe:{col:0x17132a,sole:0x6a4dff,lace:0x6a4dff,s:1.0},face:{eye:'#7a3cff',brow:'#1a1430',white:'#efe6ff',cheek:0,browW:9},
+  col:{skin:0xe6d9e8,main:0x2b2350},pants:{col:0x17132a,len:.98,bag:.0},sleeve:{len:.97,col:0x2b2350,fat:.012},glove:0x17132a,shoe:{col:0x17132a,sole:0x6a4dff,lace:0x6a4dff,s:1.0},face:{eye:'#7a3cff',brow:'#1a1430',white:'#efe6ff',cheek:0,browW:9,mask:1},
   dress(b,d,P){const h=.255,hy=b.hy,C=0x2b2350,C2=0x3a3070,H=0x0f0c1c;
     b.add('head',P.sph(h*1.17,20,14),C,0,hy+.04,-.065,-14).add('head',P.cone(.17,.3,10),C,0,hy+h*.95,-.25,-62).add('head',P.tor(h*1.02,.048,8,26),C2,0,hy+.035,.075,6,0,0,.98,1.08,1);
     for(const[x,y,z,a,l]of[[-.13,.09,.235,22,.26],[-.07,.14,.25,12,.26],[0,.17,.25,-4,.2],[.08,.17,.235,-20,.16]])b.add('head',P.cone(.052,l,6),H,x,hy+y-.02,z,172,0,a);

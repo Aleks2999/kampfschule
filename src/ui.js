@@ -19,7 +19,8 @@ export class UI{
   }
   noise(v,on){this.set('nz',v|0,()=>{const e=this.el;e.nfill.style.transform=`scaleX(${v/100})`;e.noise.className=v>=75?'r':v>=45?'y':'g'})}
   count(v){this.set('cnt',v<0?-1:Math.ceil(v*10),()=>{const e=this.el.count;e.classList.toggle('on',v>=0);if(v>=0)e.textContent=v.toFixed(1).replace('.',',')})}
-  track(a,b,hot){const e=this.el;e.tme.style.left=a*100+'%';e.tte.style.left=Math.max(-6,b*100)+'%';e.track.classList.toggle('hot',hot)}
+  pn(n){this.el.bth.querySelector('small').textContent='Flieger ×'+n;this.el.bth.classList.toggle('off',!n);this.c.am=null}
+  st(n){this.el.nst.textContent=n}
   toast(t,cl='',ms=1500){const e=this.el.toast;e.textContent=t;e.className='';void e.offsetWidth;e.className='on '+cl;clearTimeout(this.tt);this.tt=setTimeout(()=>e.className='',ms)}
   big(t,cl='',ms=900){const e=this.el.big;if(!t){clearTimeout(this.bt);e.className='';return}e.innerHTML=t;e.className='';void e.offsetWidth;e.className='on '+cl;clearTimeout(this.bt);this.bt=setTimeout(()=>e.className='',ms)}
   // Aktionsknopf: erscheint, wenn man etwas tun kann

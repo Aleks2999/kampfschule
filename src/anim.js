@@ -34,6 +34,30 @@ C.sit=Po({hr:[0,0,0],ch:[4,0,0],hd:[2,0,0],aL:[-52,-24,0],eL:[-62,-20],aR:[-52,-
 C.crouch=Po({hr:[46,0,0],ch:[34,0,0],hd:[-50,0,0],aL:[-70,0,6],eL:[-70],aR:[-70,0,6],eR:[-70],lL:[-122,0,12],kL:140,lR:[-112,0,12],kR:138,fL:10,fR:10});
 C.trip=Po({hr:[50,0,0],ch:[20,0,0],hd:[-30,0,0],aL:[-120,0,40],eL:[-20],aR:[-130,0,40],eR:[-20],lL:[-30,0,10],kL:60,lR:[50,0,10],kR:40});
 C.jump=Po({hr:[8,0,0],ch:[10,0,0],hd:[-10,0,0],aL:[-100,0,40],eL:[-40],aR:[-100,0,40],eR:[-40],lL:[-80,0,8],kL:90,lR:[10,0,8],kR:70});
+C.vault=Po({hr:[24,0,18],ch:[18,0,0],hd:[-26,0,-10],aL:[-20,0,40],eL:[-10],aR:[-70,0,60],eR:[-30],lL:[-70,0,30],kL:30,lR:[-60,0,44],kR:24});
+C.tuck=Po({hr:[0,0,0],hp:[0,.25,0],ch:[46,0,0],hd:[30,0,0],aL:[-70,0,14],eL:[-90],aR:[-70,0,14],eR:[-90],lL:[-120,0,8],kL:135,lR:[-120,0,8],kR:135});
+// --- mehr Wucht: hohe Spruenge, Drehungen, Ausholen ---
+{const U=C.upper.k;U[3][1]=g({hp:[0,.3,0],hr:[-12,60,0],ch:[-20,34,0],hd:[-16,-30,0],aR:[-168,0,6],eR:[-16],aL:[20,0,34],eL:[-80],lL:[-70,0,6],kL:100,fL:34,lR:[14,0,6],kR:20,fR:40});U[4][0]=.42;U[4][1]=g({hp:[0,.62,0],hr:[-6,420,0],ch:[-14,20,0],hd:[-10,0,0],aR:[-176,0,4],eR:[-8],aL:[14,0,24],eL:[-90],lL:[-40,0,6],kL:90,fL:34,lR:[10,0,6],kR:60,fR:40});U[5][1]=g({hr:[6,332,0]});
+const M=C.smash.k;M[1][1]=g({hp:[0,.66,0],hr:[-24,0,0],ch:[-34,0,0],hd:[24,0,0],aL:[-200,0,16],aR:[-200,0,16],eL:[-50],eR:[-50],lL:[-50,0,14],kL:110,lR:[20,0,12],kR:110});M[2][1]=g({hp:[0,.72,0],hr:[-28,0,0],ch:[-36,0,0],hd:[26,0,0],aL:[-214,0,16],aR:[-214,0,16],eL:[-60],eR:[-60],lL:[-56,0,14],kL:120,lR:[10,0,12],kR:120});
+const S=C.spin.k;S[2][1]=g({hp:[0,.4,0],hr:[-14,190,-20],ch:[0,20,0],hd:[0,60,0],lR:[10,0,98],kR:2,fR:20,lL:[-50,0,4],kL:100,aL:[10,0,90],aR:[20,0,70],eL:[-20],eR:[-20]});S[3][1]=g({hp:[0,.26,0],hr:[-10,300,-10],ch:[0,10,0],hd:[0,40,0],lR:[0,0,70],kR:20,lL:[-20,0,4],kL:60,aL:[-30,0,60],aR:[-30,0,50]});S[4][1]=g({hr:[6,692,0]})}
+// zweite Fassungen, damit Schlagfolgen abwechslungsreich bleiben
+C.hook2={k:[[0,GUARD],[.09,g({hr:[16,40,0],ch:[14,40,8],hd:[-10,-40,0],aL:[10,0,60],eL:[-80],lL:[-50,0,14],kL:70})],[.17,g({hr:[10,-50,0],ch:[2,-56,-8],hd:[-4,70,0],aL:[-70,-50,46],eL:[-62],aR:[-30,0,26],eR:[-120],lL:[-36,0,14],kL:40,lR:[30,0,12],kR:16}),'o'],[.28,g({hr:[6,-62,0],ch:[0,-64,-8],hd:[-4,76,0],aL:[-84,-70,36],eL:[-70],aR:[-30,0,26],eR:[-120]}),'o'],[.42,GUARD,'io']],hit:.15,d:.42,hand:'L'};
+C.kick2={k:[[0,GUARD],[.09,g({hr:[6,-30,0],ch:[10,-10,0],lR:[30,0,10],kR:80,aL:[-50,0,40],aR:[-50,0,40]}),'o'],[.17,g({hp:[0,.08,0],hr:[-34,20,6],ch:[10,-10,0],hd:[16,-10,0],lR:[-128,10,10],kR:4,fR:34,lL:[14,0,4],kL:8,fL:30,aL:[30,0,60],aR:[40,0,60],eL:[-40],eR:[-30]}),'o'],[.27,g({hp:[0,.05,0],hr:[-32,24,6],ch:[10,-10,0],hd:[16,-10,0],lR:[-120,10,10],kR:10,fR:30,lL:[12,0,4],kL:10,aL:[30,0,60],aR:[40,0,60]}),'l'],[.44,GUARD,'io']],hit:.15,d:.44,foot:1};
+C.cross2={k:[[0,GUARD],[.07,g({hr:[-4,34,0],ch:[-14,34,6],aL:[-150,0,40],eL:[-90],hd:[0,-20,0]}),'o'],[.13,g({hr:[20,-46,0],ch:[26,-44,0],hd:[-20,70,0],aL:[-86,0,-6],eL:[-4],aR:[20,0,40],eR:[-90],lL:[-54,0,8],kL:66,lR:[44,0,8],kR:10}),'i'],[.22,g({hr:[22,-46,0],ch:[28,-44,0],hd:[-20,68,0],aL:[-78,0,-6],eL:[-6]}),'l'],[.34,GUARD,'io']],hit:.11,d:.34,hand:'L'};
+C.cross.hand='L';
+export const ALT={hook:'hook2',kick:'kick2',cross:'cross2'};
+C.wheel=Po({hp:[0,.1,0],hr:[0,0,0],ch:[0,0,0],aL:[-10,0,165],eL:[-4],aR:[-10,0,165],eR:[-4],lL:[0,0,44],kL:4,lR:[0,0,44],kR:4});
+C.kip={k:[[0,C.lie],[.13,Po({hr:[-120,0,0],hp:[0,.2,0],ch:[30,0,0],hd:[30,0,0],aL:[-170,0,20],eL:[-90],aR:[-170,0,20],eR:[-90],lL:[-110,0,8],kL:60,lR:[-110,0,8],kR:60}),'o'],[.27,Po({hp:[0,.45,0],hr:[-20,0,0],ch:[-24,0,0],hd:[10,0,0],aL:[-60,0,70],eL:[-20],aR:[-60,0,70],eR:[-20],lL:[-20,0,16],kL:70,lR:[10,0,16],kR:80}),'o'],[.42,GUARD,'io']],d:.42};
+// Kampfhaltung pro Figur
+export const STANCE={blitz:g({hr:[8,-34,0],aL:[-34,10,16],eL:[-64,-20],aR:[-44,10,18],eR:[-122,-30]}),toxi:g({hr:[18,-16,0],ch:[20,0,0],hd:[-28,14,6],aL:[-96,0,34],eL:[-58],aR:[-96,0,34],eR:[-58]}),kick:g({hr:[-4,-54,0],ch:[2,10,0],hd:[-2,42,0],aL:[-40,0,26],eL:[-70],aR:[-30,10,14],eR:[-120,-20],lL:[-34,0,8],kL:30,fL:20}),bass:g({hr:[4,-20,4],ch:[10,0,-4],hd:[-4,18,-6],aL:[-24,0,26],eL:[-74],aR:[-20,0,26],eR:[-84]}),pixel:g({hr:[6,-22,0],aL:[-70,0,26],eL:[-112,-10],aR:[-70,0,26],eR:[-112,-10],lL:[-20,0,4],kL:36,lR:[10,0,4],kR:36}),tusche:g({hr:[0,-40,0],ch:[0,6,0],hd:[0,32,0],aL:[-78,0,10],eL:[-22],aR:[20,0,50],eR:[-96],lL:[-30,0,6],kL:30}),ollie:g({hr:[14,-58,0],ch:[14,10,0],hd:[-16,44,0],aL:[-40,0,64],eL:[-36],aR:[-20,0,64],eR:[-50],lL:[-34,0,26],kL:60,lR:[-10,0,26],kR:58}),brocken:g({hr:[20,-8,0],ch:[18,0,0],hd:[-30,6,0],aL:[-44,-10,48],eL:[-66,-20],aR:[-44,-10,48],eR:[-66,-20],lL:[-34,0,20],kL:54,lR:[-12,0,20],kR:50}),formel:g({hr:[-2,-44,0],ch:[-2,6,0],hd:[2,34,0],aL:[-84,0,4],eL:[-36],aR:[-16,0,10],eR:[-128,-20],lL:[-22,0,6],kL:22}),schatten:g({hr:[30,-46,0],ch:[20,10,0],hd:[-40,34,0],aL:[-70,10,4],eL:[-50],aR:[34,0,56],eR:[-40],lL:[-66,0,16],kL:84,lR:[-4,0,26],kR:66})};
+// Posen zum Angeben, wenn gerade nichts passiert
+const wv=(n,f)=>{const k=[[0,GUARD]];for(let i=0;i<n;i++)k.push(...f(i));k.push([k[k.length-1][0]+.25,GUARD,'io']);return{k,d:k[k.length-1][0]}};
+export const TAUNT={box:wv(1,()=>[[.16,g({aR:[-88,0,4],eR:[-6],hr:[8,14,0]}),'o'],[.28,g({aR:[-38,10,18],eR:[-112,-30]}),'o'],[.4,g({aL:[-90,0,4],eL:[-6],hr:[8,-44,0]}),'o'],[.52,GUARD,'o'],[.64,g({aR:[-88,0,4],eR:[-6],hr:[8,14,0]}),'o'],[.8,GUARD,'o'],[1.1,s({hr:[-6,0,0],ch:[-8,0,0],hd:[-6,0,10],aL:[-30,0,60],eL:[-120],aR:[-150,0,20],eR:[-20]}),'b'],[1.6,s({hr:[-6,0,0],ch:[-8,0,0],hd:[-6,0,10],aL:[-30,0,60],eL:[-120],aR:[-158,0,20],eR:[-20]}),'l']]),
+ wild:wv(1,()=>[[.25,s({hr:[-10,0,0],ch:[-16,0,0],hd:[-20,0,0],aL:[-60,0,80],eL:[-100],aR:[-60,0,80],eR:[-100]}),'b'],[.45,s({hr:[10,0,0],ch:[16,0,0],hd:[6,0,0],aL:[-60,0,80],eL:[-100],aR:[-60,0,80],eR:[-100]})],[.65,s({hr:[-10,0,0],ch:[-16,0,0],hd:[-20,0,0],aL:[-60,0,80],eL:[-100],aR:[-60,0,80],eR:[-100]})],[.85,s({hr:[10,0,0],ch:[16,0,0],hd:[6,0,0],aL:[-60,0,80],eL:[-100],aR:[-60,0,80],eR:[-100]})],[1.2,s({hr:[-10,0,0],ch:[-12,0,0],hd:[-16,0,0],aL:[-60,0,80],eL:[-100],aR:[-60,0,80],eR:[-100]})]]),
+ kick:wv(1,()=>[[.2,g({hr:[-10,20,0],lR:[-100,0,6],kR:100,lL:[0,0,2],kL:4}),'o'],[.4,g({hr:[-22,40,8],lR:[-70,30,80],kR:6,fR:30,lL:[0,0,2],kL:8,aL:[20,0,50],aR:[20,0,60]}),'o'],[.95,g({hr:[-24,44,8],lR:[-70,30,86],kR:4,fR:30,lL:[0,0,2],kL:8,aL:[20,0,50],aR:[20,0,60]}),'l'],[1.15,g({hr:[-10,20,0],lR:[-100,0,6],kR:110,lL:[0,0,2],kL:4})]]),
+ brawl:wv(1,()=>[[.3,s({hr:[-6,0,0],ch:[-14,0,0],hd:[-4,40,0],aL:[-10,0,92],eL:[-128],aR:[-10,0,92],eR:[-128],lL:[0,0,14],lR:[0,0,14]}),'b'],[.9,s({hr:[-6,0,0],ch:[-14,0,0],hd:[-4,-40,0],aL:[-10,0,96],eL:[-136],aR:[-10,0,96],eR:[-136],lL:[0,0,14],lR:[0,0,14]})],[1.3,s({hr:[14,0,0],ch:[22,0,0],hd:[-20,0,0],aL:[-50,-40,10],eL:[-70],aR:[-50,-40,10],eR:[-70],lL:[-20,0,14],kL:30,lR:[-20,0,14],kR:30}),'b'],[1.7,s({hr:[14,0,0],ch:[24,0,0],hd:[-22,0,0],aL:[-52,-44,10],eL:[-74],aR:[-52,-44,10],eR:[-74],lL:[-20,0,14],kL:30,lR:[-20,0,14],kR:30}),'l']]),
+ swift:wv(1,()=>[[.25,g({hr:[0,160,0],hp:[0,.16,0],lL:[-10,0,4],lR:[-50,0,4],kR:90}),'i'],[.5,g({hr:[0,332,0]}),'o'],[.8,g({hr:[-4,332,0],hd:[-6,20,14],aL:[-90,0,10],eL:[-10],aR:[20,0,50],eR:[-110]}),'b'],[1.0,g({hr:[-4,332,0],hd:[-6,20,14],aL:[-90,0,10],eL:[-60],aR:[20,0,50],eR:[-110]})],[1.15,g({hr:[-4,332,0],hd:[-6,20,14],aL:[-90,0,10],eL:[-10],aR:[20,0,50],eR:[-110]})],[1.35,g({hr:[-4,332,0],hd:[-6,20,14],aL:[-90,0,10],eL:[-60],aR:[20,0,50],eR:[-110]})],[1.6,g({hr:[6,332,0]})]]),
+ smart:wv(1,()=>[[.3,s({hd:[8,0,0],aL:[-20,-30,10],eL:[-80],aR:[-90,0,-16],eR:[-118]}),'o'],[.6,s({hd:[4,0,0],aL:[-20,-30,10],eL:[-80],aR:[-96,0,-16],eR:[-122]})],[1.0,s({hr:[-4,0,0],hd:[-4,0,8],aL:[-20,-30,10],eL:[-80],aR:[-84,0,0],eR:[-6]}),'b'],[1.2,s({hr:[-4,0,0],hd:[-4,0,-8],aL:[-20,-30,10],eL:[-80],aR:[-84,0,0],eR:[-40]})],[1.4,s({hr:[-4,0,0],hd:[-4,0,8],aL:[-20,-30,10],eL:[-80],aR:[-84,0,0],eR:[-6]})],[1.6,s({hr:[-4,0,0],hd:[-4,0,-8],aL:[-20,-30,10],eL:[-80],aR:[-84,0,0],eR:[-40]})]])};
 const buf=new Float32Array(NP);
 export function sample(c,t,out=buf){
   const k=c.k;if(c.loop)t%=k[k.length-1][0];
@@ -43,20 +67,24 @@ export function sample(c,t,out=buf){
   for(let j=0;j<NP;j++)out[j]=a[1][j]+(b[1][j]-a[1][j])*u;return out;
 }
 export class Anim{
-  constructor(ch){this.ch=ch;this.cur=Float32Array.from(GUARD);this.tg=new Float32Array(NP);this.ph=Math.random()*6;this.t=0}
-  to(p,rate,dt){const c=this.cur,k=rate>=900?1:1-Math.exp(-rate*dt);for(let i=0;i<NP;i++)c[i]+=(p[i]-c[i])*k}
-  apply(auto=true){this.ch.pose(this.cur,auto)}
+  constructor(ch){this.ch=ch;this.cur=Float32Array.from(GUARD);this.tg=new Float32Array(NP);this.ph=Math.random()*6;this.t=Math.random()*6;this.s=Float32Array.from(this.cur);this.v=new Float32Array(NP);this.live=0}
+  // weich ins Ziel, dazu eine Feder: Oberkoerper, Kopf und Arme schwingen nach und federn zurueck
+  to(p,rate,dt){const c=this.cur,o=this.s,v=this.v,hard=rate>=900,k=hard?1:1-Math.exp(-rate*dt);for(let i=0;i<NP;i++)c[i]+=(p[i]-c[i])*k;this.live=1;
+    if(hard){o.set(c);v.fill(0);return}const n=Math.max(1,Math.ceil(dt/.011)),h=dt/n;for(let i=0;i<NP;i++){if(i<3||i>24){o[i]=c[i];continue}for(let j=0;j<n;j++){v[i]+=((c[i]-o[i])*1750-v[i]*42)*h;o[i]+=v[i]*h}}}
+  apply(auto=true){if(!this.live){this.s.set(this.cur);this.v.fill(0)}this.live=0;this.ch.pose(this.s,auto)}
+  // volle Drehungen wieder auf -180..180 zurueckrechnen
+  wrap(){for(let i=3;i<6;i++){const n=Math.round(this.cur[i]/360)*360;this.cur[i]-=n;this.s[i]-=n}}
   // Atmen/Wippen
-  idle(dt,base=GUARD,amp=1){this.t+=dt;const a=Math.sin(this.t*5.2)*amp,b=Math.cos(this.t*5.2)*amp;this.tg.set(base);const t=this.tg;
-    t[28]+=5*a+4;t[25]-=3*a+2;t[33]+=5*a+4;t[30]-=3*a+2;t[9]+=2*b;t[15]+=5*b;t[20]-=4*b;t[12]-=2*a;return t}
+  idle(dt,base=GUARD,amp=1,hop=0){this.t+=dt;const a=Math.sin(this.t*5.2)*amp,b=Math.cos(this.t*5.2)*amp;this.tg.set(base);const t=this.tg;
+    t[28]+=5*a+4;t[25]-=3*a+2;t[33]+=5*a+4;t[30]-=3*a+2;t[9]+=2*b;t[15]+=5*b;t[20]-=4*b;t[12]-=2*a;t[7]+=Math.sin(this.t*1.7)*3*amp;t[13]+=Math.sin(this.t*.9)*5*amp;if(hop){const q=Math.max(0,Math.sin(this.t*10.4));t[1]+=q*.05*hop;t[28]+=(1-q)*9*hop;t[33]+=(1-q)*9*hop;t[25]-=(1-q)*4*hop;t[30]-=(1-q)*4*hop;t[29]+=q*16*hop;t[34]+=q*16*hop}return t}
   // Laufen in Blickrichtung f (vor) und s (seitlich), sp = Tempo m/s
   move(dt,f,s,sp,base=GUARD,run=0){
     const am=clamp(sp/4.5,0,1.25);this.ph+=dt*(4.2+sp*1.75);const p=this.ph,sn=Math.sin(p),cs=Math.cos(p),t=this.tg;t.set(base);
-    if(run){const R=run;for(const[i,v]of[[3,14*am],[9,8*am],[12,-12],[4,0],[13,0]])t[i]=lerp(t[i],v,R);
-      t[10]=lerp(t[10],-sn*16,R);t[4]=lerp(t[4],sn*10,R);
+    if(run){const R=run;for(const[i,v]of[[3,20*am],[9,10*am],[12,-22],[4,0],[13,0]])t[i]=lerp(t[i],v,R);
+      t[10]=lerp(t[10],-sn*24,R);t[4]=lerp(t[4],sn*14,R);t[13]=lerp(t[13],sn*10,R);t[14]=lerp(t[14],cs*4,R);t[5]=lerp(t[5],cs*4,R);
       t[15]=lerp(t[15],sn*68*am,R);t[17]=lerp(t[17],12,R);t[18]=lerp(t[18],-88,R);t[20]=lerp(t[20],-sn*68*am,R);t[22]=lerp(t[22],12,R);t[23]=lerp(t[23],-88,R);
       t[25]=lerp(t[25],-sn*58*am-12,R);t[27]=lerp(t[27],3,R);t[28]=lerp(t[28],34+54*Math.max(0,cs)*am,R);t[30]=lerp(t[30],sn*58*am-12,R);t[32]=lerp(t[32],3,R);t[33]=lerp(t[33],34+54*Math.max(0,-cs)*am,R);
-      t[29]=lerp(t[29],-10,R);t[34]=lerp(t[34],-10,R);t[1]=Math.abs(cs)*.09*am*R}
+      t[29]=lerp(t[29],-10,R);t[34]=lerp(t[34],-10,R);t[1]=Math.abs(cs)*.15*am*R}
     else{const A=30*am;t[25]+=-sn*A*f;t[30]+=sn*A*f;t[27]+=sn*A*.8*s;t[32]-=sn*A*.8*s;t[28]+=Math.max(0,cs*(f<0?-1:1))*40*am;t[33]+=Math.max(0,-cs*(f<0?-1:1))*40*am;t[1]=Math.abs(cs)*.05*am;t[3]+=f*7*am;t[5]-=s*6*am;t[15]+=sn*9*am;t[20]-=sn*9*am}
     return t}
 }

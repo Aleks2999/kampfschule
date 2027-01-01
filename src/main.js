@@ -17,7 +17,7 @@ class Game{
     this.post=new Post(r);this.fx=new FX(this.scene);this.title=new Title(this.post);this.stars=new Stars(this.scene);
     this.room=new Classroom();this.scene.add(this.room.g);this.propG=new THREE.Group();this.scene.add(this.propG);this.props=new Props(this.propG);
     this.props.onHit=()=>{snd.p('desk');this.noise(6);this.trauma(.22)};this.props.onBounce=()=>snd.p('clatter');
-    this.K={GeoB,P,M};this.WIN=WIN;this.story=new Story(this);
+    this.K={GeoB,P,M};this.fans=new Fans(this.room.g,[-5.3,-3.1,-2.4,-.2,.6,2.7,3.5],-5.95);this.WIN=WIN;this.story=new Story(this);
     this.time=0;this.tr=0;this.stopT=0;this.slow=1;this.slowT=0;this.proj=[];this.cp=V(0,3,9);this.cl=V(0,1,0);this.cf=42;this.phase='boot';this.noiseV=0;this.camK=0;
     this.inp=new Input((a,e)=>this.press(a,e));
     addEventListener('pointerdown',()=>{if(this.phase==='cine'&&this.qte)this.press('dodge',{})});this.coarse=this.ui.touch;this.q=-1;this.setQ(this.test?(+(new URLSearchParams(location.search).get('q')??1)):this.coarse?2:3);
@@ -47,7 +47,7 @@ class Game{
   slowmo(k,t){this.slow=k;this.slowT=t}
   noise(n){if(this.phase!=='fight'||this.demo)return;this.noiseV=clamp(this.noiseV+n*(this.noiseK??1),0,100)}
   perfect(f){this.slowmo(.3,.45);snd.p('perfect');this.fx.word('KNAPP!',V(f.p.x,2.3,f.p.z),'#fff','#1fb8a6',.8);if(f===this.me&&!this.demo)this.sc.perf++}
-  onHit(a,b,m,h,dmg){this.fx.hit(h,m.big,a.ch.d.glow);this.stop(m.hs);this.trauma(m.sh);snd.p(m.big?'heavy':'light');this.noise(m.n);if(m.big)this.fov=-5;
+  onHit(a,b,m,h,dmg){this.fx.hit(h,m.big,a.ch.d.glow);const hx=b.p.x-a.p.x,hz=b.p.z-a.p.z,hl=Math.hypot(hx,hz)||1;this.fx.burst(h,m.big?2.3:1.05,a.ch.d.glow);this.fx.elem(a.ch.d.id,h,m.big?18:7,hx/hl,hz/hl);if(m.big){this.imp=1;this.impP=h.clone();this.fans?.cheer(2.2)}else if(a.combo>2)this.fans?.cheer(1);this.stop(m.hs*1.15);this.trauma(m.sh);snd.p(m.big?'heavy':'light');this.noise(m.n);if(m.big)this.fov=-5;
     if(m.big)this.fx.word(pick(['KRACH!','WUMMS!','BÄMM!','ZACK!']),V(h.x,h.y+.75,h.z),'#ffe14a',a.ch.d.hex==='#ffc400'?'#e8352e':a.ch.d.hex,1.15);else if(rnd()<.4)this.fx.word(pick(['PATSCH','ZACK','PENG','POW']),V(h.x+rnd(-.3,.3),h.y+.6,h.z),'#fff','#ff8a2b',.65);
     if(a===this.me&&!this.demo)this.sc.combo=Math.max(this.sc.combo,a.combo);
     if(b.hp<=0){if(this.demo){b.hp=b.max*.6;a.hp=a.max}else this.ko(a,b)}
@@ -99,7 +99,7 @@ class Game{
     this.r.setRenderTarget(null);rt.dispose()}
   clearF(){this.story.reset();this.cine?.end();this.cine=null;for(const f of[this.me,this.foe])f?.dispose();this.me=this.foe=null;this.ai=this.ai2=null;this.dropProjectiles();this.stars.hide();this.fx.clear();this.stopT=0;this.slow=1;this.slowT=0;this.post.reset();U.dark.value=0}
   spawn(a,b,cpuA){const mk=(id,c,x)=>{const ch=new Char(id);this.scene.add(ch.g);const f=new Fighter(this,ch,c);f.p.set(x,0,.3);f.yaw=x<0?PI/2:-PI/2;f.an.cur.set(GUARD);f.pushPose();return f};this.me=mk(a,cpuA,-1.9);this.foe=mk(b,true,1.9)}
-  newSc(){this.sc={combo:0,special:0,evade:0,perf:0,unseen:0,win:0,esc:0,escT:0}}
+  newSc(){this.sc={combo:0,special:0,evade:0,perf:0,unseen:0,win:0,stars:0,planes:0,esc:0,escT:0}}
   goTitle(){if(this.room?.apron)this.room.apron.visible=false;this.ui.big('');this.clearF();this.demo=true;this.newSc();this.props.reset();const a=pick(IDS),b=pick(IDS.filter(i=>i!==a));this.spawn(a,b,true);this.ai=new AI(this.foe,'mittel');this.ai2=new AI(this.me,'mittel');this.phase='fight';this.ui.show('title');this.bestT();snd.music('menu');this.camSnap=true}
   goSelect(){this.clearF();this.demo=false;this.props.reset();this.phase='select';this.ui.show('select');snd.music('menu');this.choose(this.sv.last)}
   choose(id){this.sv.last=id;this.save();this.powT();const d=DEFS[id];if(this.show){this.scene.remove(this.show.g,this.showB);this.show.dispose()}this.show=new Char(id);this.scene.add(this.show.g);this.showB??=this.fx.blob(.6);this.scene.add(this.showB);this.showT=0;this.showA=null;
@@ -108,14 +108,14 @@ class Game{
   hideShow(){if(this.show){this.scene.remove(this.show.g,this.showB);this.show.dispose();this.show=null}}
   preview(){const id=this.sv.last;this.hideShow();this.spawn(id,pick(IDS.filter(i=>i!==id)),false);snd.music(null);this.play(this.me,this.foe,()=>{this.clearF();this.goSelect()},{dir:1,scr:'preview'})}
   startFight(){if(this.room?.apron)this.room.apron.visible=false;this.hideShow();this.clearF();this.demo=false;this.newSc();this.props.reset();const a=this.sv.last,b=this.opp&&this.opp!==a?this.opp:pick(IDS.filter(i=>i!==a));this.spawn(a,b,false);this.pair=[a,b];this.ups=[];const pw=this.me.pw=this.sv.pw[a]||HOME[a];this.me.pl=this.lv(a,pw);this.foe.pl={leicht:1,mittel:2,schwer:4}[this.sv.diff];this.ui.el.bpow.querySelector('span').textContent=POW[pw].k;this.ui.el.bpow.querySelector('svg').innerHTML=POW[pw].i;this.ai=new AI(this.foe,this.sv.diff);this.noiseV=0;this.noiseK=1.25;this.fightT=0;this.ui.c={};const E=this.ui.el;E.pname.textContent=DEFS[a].name;E.fname.textContent=DEFS[b].name;E.pbar.style.setProperty('--c',DEFS[a].hex);E.fbar.style.setProperty('--c',DEFS[b].hex);E.combo.className='';
-    this.ui.show('hud');this.phase='intro';this.iT=0;this.camSnap=true;snd.music('fight');this.ui.big(`${DEFS[a].name} <i>gegen</i> ${DEFS[b].name}`,'vs',1250)}
-  ko(a,b,cin){if(this.phase==='end')return;this.phase='end';this.ui.show('fin');this.endT=0;this.win=a===this.me;this.end=this.win?'ko':'lost';this.winner=a;this.loser=b;if(!cin){this.slowmo(.22,1.25);snd.p('ko');this.trauma(.8);this.ui.big('K.O.!','ko',1500)}else this.endT=.9;this.ai=null;a.buf=null;a.in={x:0,z:0}}
+    this.ui.show('hud');this.phase='intro';this.iT=0;this.me.enter(0);this.foe.enter(.3);this.camSnap=true;snd.music('fight');this.ui.big(`${DEFS[a].name} <i>gegen</i> ${DEFS[b].name}`,'vs',1250)}
+  ko(a,b,cin){if(this.phase==='end')return;this.phase='end';this.ui.show('fin');this.endT=0;this.win=a===this.me;this.end=this.win?'ko':'lost';this.winner=a;this.loser=b;this.fans?.cheer(6);if(!cin){this.slowmo(.2,1.5);this.koM=.2;this.fx.crack(b.p,1.7,a.ch.d.glow);snd.p('ko');this.trauma(.8);this.ui.big('K.O.!','ko',1500)}else this.endT=.9;this.ai=null;a.buf=null;a.in={x:0,z:0}}
   giveUp(b,a){this.phase='end';this.ui.show('fin');this.endT=.4;this.win=!!b.cpu;this.end=b.cpu?'gave':'igave';this.winner=a;this.loser=b;b.setSt('give');b.hp=Math.max(1,b.hp);b.ch.setFace('scared');a.in={x:0,z:0};this.ui.big('Aufgegeben!','gv',1400);snd.p('quack')}
   surrender(){if((this.phase==='fight'||this.phase==='intro')&&!this.demo&&this.me.hp>0)this.giveUp(this.me,this.foe)}
   pause(on){if(on===undefined)on=this.phase!=='pause';if(on){if(!['fight','intro','alarm','teacher','hall'].includes(this.phase)||this.demo)return;this.ph1=this.phase;this.scr1=document.body.dataset.scr;this.phase='pause';this.ui.show('pause');snd.duck(true)}else if(this.phase==='pause'){this.phase=this.ph1;this.ui.show(this.scr1);snd.duck(false)}}
   score(){const s=this.sc,L=[],add=(n,v)=>{if(v)L.push([n,Math.round(v)])};const k={leicht:1,mittel:1.5,schwer:2}[this.sv.diff];
     if(this.win&&this.end!=='esc'){add(this.end==='gave'?'Sieg (Gegner gab auf)':'Sieg durch K.O.',1000);add('Restleben',this.me.hp/this.me.max*800)}
-    add(`Beste Kombo (${s.combo} Treffer)`,s.combo>1?s.combo*60:0);add('Special eingesetzt',s.special*400);add('Special ausgewichen',s.evade*500);add('Knapp ausgewichen ×'+s.perf,s.perf*40);add('Unentdeckt geblieben',s.unseen*300);add('Flucht',s.esc);add('Schnelle Flucht',s.escT);
+    add(`Beste Kombo (${s.combo} Treffer)`,s.combo>1?s.combo*60:0);add('Special eingesetzt',s.special*400);add('Special ausgewichen',s.evade*500);add('Knapp ausgewichen ×'+s.perf,s.perf*40);add('Unentdeckt geblieben',s.unseen*300);add('Flucht',s.esc);add('Schnelle Flucht',s.escT);add('Sterne gesammelt ×'+s.stars,s.stars*50);add('Flieger-Treffer ×'+s.planes,s.planes*100);
     let t=L.reduce((a,b)=>a+b[1],0);if(k>1&&t){L.push([`Stufe ${this.sv.diff} ×${String(k).replace('.',',')}`,null]);t=Math.round(t*k)}return{L,t}}
   result(){this.phase='result';this.ui.big('');const{L,t}=this.score(),E=this.ui.el,id=this.pair[0];const nb=t>this.sv.best;if(nb)this.sv.best=t;this.sv.bf[id]=Math.max(this.sv.bf[id]||0,t);this.save();
     const H={ko:['Gewonnen!','Der Pausenhof spricht schon darüber.'],gave:['Gewonnen!','Dein Gegner hat aufgegeben.'],lost:['Verloren','Sterne gucken zählt leider nicht.'],igave:['Aufgegeben','Morgen ist auch noch Pause.'],esc:['Entkommen!','Du bist auf dem Pausenhof. Niemand hat was gesehen.'],caught:['Nachsitzen!','Heute um 14 Uhr. Bring einen Stift mit.']}[this.end];
@@ -129,6 +129,7 @@ class Game{
     if(a==='mute')return this.mute();
     if(this.phase==='alarm'||this.phase==='teacher'){if(a==='act'||a==='light')return this.story.act();if(a!=='pause')return}
     if(this.phase==='hall'&&(a==='dodge'||a==='light'||a==='act'))return this.story.jump();
+    if(this.phase==='hall'&&a==='throw')return this.story.throwPlane();
     if(document.body.classList.contains('help')){if(a==='pause'||a==='ok')document.body.classList.remove('help');return}
     if(a==='pause'){if(this.phase==='cine'&&document.body.dataset.scr!=='cine')return;return this.pause()}
     if(a==='ok'&&e.target.tagName!=='BUTTON'){if(this.phase==='select')this.ui.el.bfight.click();else if(this.phase==='result')this.ui.el.bagain.click();else if(this.demo)this.ui.el.bstart.click();return}
@@ -137,9 +138,13 @@ class Game{
     if(a==='special')return this.special(this.me,this.foe);
     if(['light','heavy','dodge','throw','power'].includes(a))this.me.press(a)}
   // ---- Takt ----
-  step(rdt){this.time+=rdt;U.time.value=this.time;if(this.phase==='pause')return;
+  step(rdt){this.time+=rdt;this.fx.rdt=rdt;U.time.value=this.time;if(this.phase==='pause')return;
     if(this.slowT>0){this.slowT-=rdt;if(this.slowT<=0)this.slow=1}this.slowC=damp(this.slowC??1,this.slow,this.slow<1?40:7,rdt);
     let dt=rdt*this.slowC;if(this.stopT>0){this.stopT-=rdt;dt=rdt*.05}
+    // Treffer-Wucht: kurzer Zoom-Blitz, beim K.O. ein Comic-Standbild
+    {const q=this.post.u;if(this.imp>0&&this.phase!=='cine'&&this.phase!=='hall'){this.imp=Math.max(0,this.imp-rdt*5.5);const i=this.imp;q.rad.value=i>.05?i*i*.55:0;q.spd.value=i>.25?i*.5:0;if(this.impP){const p=_v.copy(this.impP).project(this.cam);q.ctr.value.set(clamp(p.x*.5+.5,0,1),clamp(p.y*.5+.5,0,1))}}
+      if(this.koM>0){this.koM-=rdt;const on=this.koM>0;q.man.value=on?1:0;q.inv.value=this.koM>.14?1:0;q.manC.value.set(this.winner?.ch.d.glow??0xffe14a);if(on)this.winner?.ch.flash(1,0x030108);else{this.winner?.ch.flash(0);q.inv.value=0}}}
+    this.fans?.update(rdt,this);
     this.room.update(rdt,this.time);this.title.update(rdt);this.tr=Math.max(0,this.tr-rdt*1.9);this.fov=damp(this.fov||0,0,7,rdt);
     if(this.phase==='cine'){this.updCine(rdt);if(this.cine)dt=this.cine.fxdt;this.props.update(dt);this.fx.update(dt,this.cam);return}
     const{me,foe}=this,ph=this.phase,St=this.story;
@@ -172,5 +177,5 @@ class Game{
     const hy=Math.max(a.p.y,b.p.y);this.ws=1;const up=this.demo?D*.2:0;this.camTo([clamp(clamp(mx*.92,-5.2,5.2)+(this.demo?Math.sin(this.time*.2)*1.2:0)+Math.sin(this.cy)*D,-7.3,7.3),1.55+D*.17,mz+Math.cos(this.cy)*D],[mx,1.02+hy*.35+up,mz-.1],40,dt,7)}
 }
 const _v=V();
-import {Anim as AnimC} from './anim.js';
+import {Anim as AnimC} from './anim.js';import {Fans} from './crowd.js';
 document.fonts.load('40px Bangers').catch(()=>{}).then(()=>{window.__g=new Game();document.body.classList.add('ready')});
