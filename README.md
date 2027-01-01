@@ -1,6 +1,6 @@
 # Kampfschule
 
-**▶ [Zum Spiel](Spiel/README.md)**
+**▶ [Kampfschule spielen](https://claude.ai/artifact/QQDW94HgXUoRm55pRfyC2Z)**
 
 3D-Comic-Kampfspiel im Browser, ohne Anmeldung. Fortschritt wird auf dem Gerät gespeichert.
 
