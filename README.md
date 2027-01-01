@@ -1,4 +1,7 @@
 # Kampfschule
+
+**▶ [Zum Spiel](Spiel/README.md)**
+
 3D-Comic-Kampfspiel im Browser, ohne Anmeldung. Fortschritt wird auf dem Gerät gespeichert.
 
 ## Online stellen
